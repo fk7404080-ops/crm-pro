@@ -1,0 +1,140 @@
+<div class="topbar">
+  <div class="page-title">
+    <h2>Settings &amp; Security</h2>
+    <div class="muted">Manage your profile, password, active sessions<%= user.isOwner ? ', business settings & trash recovery' : '' %></div>
+  </div>
+</div>
+
+<div class="settings-grid">
+  <div class="card">
+    <h3>Profile</h3>
+    <table>
+      <tr><th>Name</th><td><%= user.name %></td></tr>
+      <tr><th>Email</th><td><%= user.email %></td></tr>
+      <tr><th>Role</th><td><span class="role-badge <%= user.role %>"><%= user.roleLabel %></span></td></tr>
+      <% if (business) { %>
+        <tr><th>Business</th><td><%= business.name %></td></tr>
+        <tr><th>Plan</th><td><span class="pill active"><%= business.plan %></span></td></tr>
+      <% } %>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Change My Password</h3>
+    <p class="muted" style="margin-top:0;font-size:12px">Only you can change your own password. Stored securely using salted scrypt hashing.</p>
+    <form method="post" action="/settings/password" class="stack">
+      <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+      <input name="current" type="password" placeholder="Current password" required>
+      <input name="new" type="password" placeholder="New password (10+ chars, letter and digit)" required>
+      <input name="confirm" type="password" placeholder="Repeat new password" required>
+      <button type="submit">Update password</button>
+    </form>
+  </div>
+</div>
+
+<div class="settings-grid">
+  <div class="card">
+    <h3>Email sign-in code (OTP)</h3>
+    <% if (!mailReady) { %>
+      <p class="muted">Unavailable until email delivery is configured on the server.</p>
+    <% } else if (user.otpEnabled) { %>
+      <p class="muted">On: password and Google sign-ins also need a code sent to <%= user.email %>.</p>
+      <form method="post" action="/settings/otp/disable" class="stack">
+        <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+        <input name="password" type="password" placeholder="Current password" required>
+        <button type="submit" class="ghost">Turn off</button>
+      </form>
+    <% } else { %>
+      <form method="post" action="/settings/otp/start" class="stack">
+        <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+        <input name="password" type="password" placeholder="Current password" required>
+        <button type="submit">Send a code to turn on</button>
+      </form>
+    <% } %>
+  </div>
+  <div class="card">
+    <h3>Face ID sign-in</h3>
+    <% for (const k of (user.passkeys || [])) { %>
+      <form method="post" action="/settings/passkeys/delete" class="row">
+        <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+        <input type="hidden" name="id" value="<%= k.id %>">
+        <span>Face ID set up on <%= k.createdAt.slice(0, 10) %></span>
+        <button type="submit" class="danger btn-sm">Remove</button>
+      </form>
+    <% } %>
+    <div class="stack" id="passkeyAdd">
+      <input id="passkeyPassword" type="password" placeholder="Current password" autocomplete="current-password">
+      <button type="button" id="passkeyAddBtn">Set up Face ID on this device</button>
+      <p class="muted" id="passkeyMsg" role="status"></p>
+    </div>
+  </div>
+</div>
+<script src="/vendor/webauthn.js" defer></script>
+<script src="/static/js/passkey.js?v=2" defer></script>
+
+<% if (user.isOwner && business) { %>
+<div class="card">
+  <h3>Business Workspace Settings</h3>
+  <form method="post" action="/settings/business" class="row">
+    <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+    <input name="name" value="<%= business.name %>" placeholder="Business name" required>
+    <select name="currency" style="flex:0 0 120px">
+      <% for (const cur of ['USD', 'EUR', 'GBP', 'PKR', 'AED', 'INR']) { %>
+        <option value="<%= cur %>" <%= business.currency === cur ? 'selected' : '' %>><%= cur %></option>
+      <% } %>
+    </select>
+    <input name="taxRate" type="number" min="0" max="50" value="<%= business.taxRate %>" placeholder="Tax %" style="flex:0 0 120px">
+    <button type="submit">Save settings</button>
+  </form>
+</div>
+<% } %>
+
+<div class="card" style="overflow-x:auto">
+  <h3>Active Sessions</h3>
+  <table>
+    <tr><th>User</th><th>IP</th><th>Started</th><th>Last Seen</th><th>Action</th></tr>
+    <% for (const s of sessions) { %>
+    <tr>
+      <td><b><%= s.userName %></b><div class="muted" style="font-size:11px"><%= s.email %> · <%= s.role %></div></td>
+      <td><%= s.ip %></td>
+      <td style="font-size:12px"><%= s.createdAt %></td>
+      <td style="font-size:12px"><%= s.lastSeenAt %></td>
+      <td>
+        <% if (s.sessionId === currentSessionId) { %>
+          <span class="pill paid">Current session</span>
+        <% } else { %>
+          <form method="post" action="/settings/sessions/<%= s.sessionId %>/revoke">
+            <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+            <button class="danger btn-sm" type="submit">Revoke</button>
+          </form>
+        <% } %>
+      </td>
+    </tr>
+    <% } %>
+  </table>
+</div>
+
+<% if (user.isOwner && trashed) { const totalTrash = trashed.leads.length + trashed.contacts.length + trashed.invoices.length + trashed.users.length; %>
+<div class="card">
+  <h3>Trash / Soft-Delete Recovery (<%= totalTrash %>)</h3>
+  <% if (!totalTrash) { %>
+    <div class="muted">Trash is empty.</div>
+  <% } else { %>
+    <table>
+      <tr><th>Type</th><th>Name</th><th>Deleted At</th><th></th></tr>
+      <% for (const l of trashed.leads) { %>
+        <tr><td>Lead</td><td><%= l.name %> (<%= l.company %>)</td><td><%= l.deletedAt.slice(0, 10) %></td><td><form method="post" action="/settings/restore/lead/<%= l.id %>"><input type="hidden" name="csrf_token" value="<%= csrfToken %>"><button class="ghost btn-sm" type="submit">Restore</button></form></td></tr>
+      <% } %>
+      <% for (const c of trashed.contacts) { %>
+        <tr><td>Customer</td><td><%= c.name %> (<%= c.email %>)</td><td><%= c.deletedAt.slice(0, 10) %></td><td><form method="post" action="/settings/restore/contact/<%= c.id %>"><input type="hidden" name="csrf_token" value="<%= csrfToken %>"><button class="ghost btn-sm" type="submit">Restore</button></form></td></tr>
+      <% } %>
+      <% for (const i of trashed.invoices) { %>
+        <tr><td>Invoice</td><td><%= i.number %> (<%= i.customerName %>)</td><td><%= i.deletedAt.slice(0, 10) %></td><td><form method="post" action="/settings/restore/invoice/<%= i.id %>"><input type="hidden" name="csrf_token" value="<%= csrfToken %>"><button class="ghost btn-sm" type="submit">Restore</button></form></td></tr>
+      <% } %>
+      <% for (const u of trashed.users) { %>
+        <tr><td>Employee</td><td><%= u.name %> (<%= u.email %>)</td><td><%= u.deletedAt.slice(0, 10) %></td><td><form method="post" action="/settings/restore/user/<%= u.id %>"><input type="hidden" name="csrf_token" value="<%= csrfToken %>"><button class="ghost btn-sm" type="submit">Restore</button></form></td></tr>
+      <% } %>
+    </table>
+  <% } %>
+</div>
+<% } %>

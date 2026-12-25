@@ -1,0 +1,7 @@
+<% if (pager.pages > 1) { %>
+<nav class="pager" aria-label="Pagination">
+  <% if (pager.prev) { %><a class="btn ghost btn-sm" href="<%= pager.prev %>">Previous</a><% } %>
+  <span class="muted">Page <%= pager.page %> of <%= pager.pages %> · <%= pager.total %> records</span>
+  <% if (pager.next) { %><a class="btn ghost btn-sm" href="<%= pager.next %>">Next</a><% } %>
+</nav>
+<% } %>

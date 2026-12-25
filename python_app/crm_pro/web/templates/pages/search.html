@@ -1,0 +1,52 @@
+<div class="head-row">
+  <h1>Global Search</h1>
+  <form method="get" action="/search" class="inline-form">
+    <input name="q" value="{{ q }}" placeholder="Search authorized records...">
+    <button class="btn" type="submit">Search</button>
+  </form>
+</div>
+
+{% if is_operator %}
+  <div class="card">
+    <h3>Registered Businesses matching "{{ q or 'all' }}"</h3>
+    <table class="tbl"><thead><tr><th>Business</th><th>Owner</th><th>Plan</th><th>Status</th><th>Users</th></tr></thead><tbody>
+      {% for b in platform_businesses %}
+        <tr><td><strong>{{ b.name }}</strong></td><td>{{ b.owner_email }}</td><td>{{ b.plan }}</td><td><span class="pill">{{ b.status }}</span></td><td>{{ b.employees + 1 }}</td></tr>
+      {% else %}
+        <tr><td colspan="5" class="muted">No businesses matched.</td></tr>
+      {% endfor %}
+    </tbody></table>
+  </div>
+{% elif not q %}
+  <div class="card"><p class="muted">Type a keyword in the top search bar to search across your authorized leads, customers, invoices, tasks, and notes.</p></div>
+{% else %}
+  <p class="muted small">Results for <strong>"{{ q }}"</strong> are strictly filtered by your role and record assignments.</p>
+  <div class="grid two">
+    <div class="card">
+      <h3>Leads ({{ results.leads|length }})</h3>
+      {% for l in results.leads %}<div><strong>{{ l.name }}</strong> · {{ l.company }} · {{ l.value|money(currency) }} <span class="pill">{{ l.stage }}</span></div>{% else %}<p class="muted small">No matches.</p>{% endfor %}
+    </div>
+    <div class="card">
+      <h3>Customers ({{ results.contacts|length }})</h3>
+      {% for c in results.contacts %}<div><strong>{{ c.name }}</strong> · {{ c.company }} · {{ c.email }}</div>{% else %}<p class="muted small">No matches.</p>{% endfor %}
+    </div>
+    <div class="card">
+      <h3>Invoices ({{ results.invoices|length }})</h3>
+      {% for i in results.invoices %}<div><strong>{{ i.number }}</strong> · {{ i.customer_name }} · {{ i.total|money(currency) }} <span class="pill">{{ i.status }}</span></div>{% else %}<p class="muted small">No matches.</p>{% endfor %}
+    </div>
+    <div class="card">
+      <h3>Follow-ups ({{ results.followups|length }})</h3>
+      {% for f in results.followups %}<div><strong>{{ f.title }}</strong> · Due {{ f.due }}</div>{% else %}<p class="muted small">No matches.</p>{% endfor %}
+    </div>
+    <div class="card">
+      <h3>Notes ({{ results.notes|length }})</h3>
+      {% for n in results.notes %}<div><strong>{{ n.author }}:</strong> {{ n.text }}</div>{% else %}<p class="muted small">No matches.</p>{% endfor %}
+    </div>
+    {% if is_owner %}
+      <div class="card">
+        <h3>Employees ({{ results.users|length }})</h3>
+        {% for u in results.users %}<div><strong>{{ u.name }}</strong> · {{ u.email }} <span class="pill">{{ u.role_label }}</span></div>{% else %}<p class="muted small">No matches.</p>{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% endif %}

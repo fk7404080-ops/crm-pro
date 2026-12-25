@@ -1,0 +1,100 @@
+<div class="topbar">
+  <div class="page-title">
+    <h2>Invoices &amp; Sales</h2>
+    <div class="muted"><%= user.isOwner ? 'Manage all business invoices and sales collections' : 'Invoices and sales records authorized for you' %></div>
+  </div>
+  <div class="row" style="flex:0 0 auto">
+    <% if (canAccess) { %><a class="btn ghost" href="/export/invoices.csv">Export CSV</a><% } %>
+    <% if (canCreate) { %><button type="button" data-open-dialog="dlg-inv">+ New invoice</button><% } %>
+  </div>
+</div>
+
+<% if (!canAccess) { %>
+  <div class="card muted">Your account does not currently have permission to view sales or invoice records. Contact your Business Owner.</div>
+<% } else { %>
+<div class="stats">
+  <div class="card stat"><div class="label">Total invoices</div><div class="value"><%= summary.count %></div></div>
+  <div class="card stat"><div class="label">Paid revenue</div><div class="value" style="color:#16a34a"><%= currency %> <%= formatMoney(summary.paid) %></div></div>
+  <div class="card stat"><div class="label">Pending / Sent</div><div class="value" style="color:#0369a1"><%= currency %> <%= formatMoney(summary.pending) %></div></div>
+  <div class="card stat"><div class="label">Overdue</div><div class="value" style="color:#dc2626"><%= currency %> <%= formatMoney(summary.overdue) %></div></div>
+</div>
+
+<% if (canCreate) { %>
+<dialog id="dlg-inv">
+  <h3>Create invoice</h3>
+  <form method="post" action="/invoices/add" class="stack">
+    <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+    <input name="customerName" placeholder="Customer / Company name" required>
+    <input name="description" placeholder="Description (e.g. Annual License)" required>
+    <input name="amount" type="number" min="0" placeholder="Amount (<%= currency %>)" required>
+    <input name="dueDate" type="date" required>
+    <select name="status">
+      <% for (const st of statuses) { %><option value="<%= st %>"><%= st.charAt(0).toUpperCase() + st.slice(1) %></option><% } %>
+    </select>
+    <% if (user.isOwner) { %>
+      <select name="assignedTo">
+        <option value="">Unassigned</option>
+        <% for (const emp of employees) { %>
+          <option value="<%= emp.id %>">Assign to: <%= emp.name %></option>
+        <% } %>
+      </select>
+    <% } %>
+    <div class="muted" style="font-size:12px">Business tax rate applied automatically: <%= taxRate %>%</div>
+    <div class="row"><button type="button" class="ghost" data-close-dialog>Cancel</button><button type="submit">Create invoice</button></div>
+  </form>
+</dialog>
+<% } %>
+
+<div class="card" style="overflow-x:auto" data-results="invoices">
+  <table>
+    <tr><th>Invoice</th><th>Customer</th><th>Description</th><th>Total</th><th>Due</th><th>Status</th><th>Assigned</th><% if (user.isOwner) { %><th></th><% } %></tr>
+    <% if (invoices.length) { %>
+      <% for (const i of invoices) { %>
+      <tr>
+        <td><b><%= i.number %></b></td>
+        <td><%= i.customerName %></td>
+        <td><%= i.description %></td>
+        <td><b><%= currency %> <%= formatMoney(i.total) %></b><% if (i.taxAmount > 0) { %><div class="muted" style="font-size:11px">incl. tax <%= formatMoney(i.taxAmount) %></div><% } %></td>
+        <td><%= i.dueDate %></td>
+        <td>
+          <% if (canCreate) { %>
+          <form method="post" action="/invoices/<%= i.id %>/status" class="inline-form">
+            <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+            <select name="status" data-autosubmit style="padding:5px 8px;font-size:12px">
+              <% for (const st of statuses) { %><option value="<%= st %>" <%= i.status === st ? 'selected' : '' %>><%= st %></option><% } %>
+            </select>
+          </form>
+          <% } else { %>
+            <span class="pill <%= i.status %>"><%= i.status %></span>
+          <% } %>
+        </td>
+        <td>
+          <% if (user.isOwner) { %>
+          <form method="post" action="/invoices/<%= i.id %>/assign" class="inline-form">
+            <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+            <select name="assignedTo" data-autosubmit style="padding:5px 8px;font-size:12px">
+              <option value="">Unassigned</option>
+              <% for (const emp of employees) { %>
+                <option value="<%= emp.id %>" <%= i.assignedTo === emp.id ? 'selected' : '' %>><%= emp.name %></option>
+              <% } %>
+            </select>
+          </form>
+          <% } else { %>
+            <span class="assign-chip"><%= assigneeName(i.assignedTo) %></span>
+          <% } %>
+        </td>
+        <% if (user.isOwner) { %>
+        <td>
+          <form method="post" action="/invoices/<%= i.id %>/delete">
+            <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+            <button class="danger btn-sm" type="submit">Delete</button>
+          </form>
+        </td>
+        <% } %>
+      </tr>
+      <% } %>
+    <% } else { %><tr><td colspan="8" class="muted">No invoices yet.</td></tr><% } %>
+  </table>
+  <%- include("../partials/pager", { pager }) %>
+</div>
+<% } %>

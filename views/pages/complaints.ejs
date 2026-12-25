@@ -1,0 +1,49 @@
+<div class="topbar">
+  <div class="page-title"><h2>Complaints</h2>
+    <div class="muted">Report issues, track them and resolve by FIFO order or highest severity</div></div>
+  <% if (user.isOwner) { %>
+  <div class="row" style="flex:0 0 auto">
+    <form method="post" action="/complaints/resolve/fifo" class="inline-form">
+      <input type="hidden" name="csrf_token" value="<%= csrfToken %>"><button type="submit">Resolve next (FIFO)</button>
+    </form>
+    <form method="post" action="/complaints/resolve/severe" class="inline-form">
+      <input type="hidden" name="csrf_token" value="<%= csrfToken %>"><button type="submit" class="ghost">Resolve most severe</button>
+    </form>
+    <a class="btn ghost" href="/export/complaints.csv">Export CSV</a>
+  </div>
+  <% } %>
+</div>
+<div class="card">
+  <h3>Submit a complaint</h3>
+  <form method="post" action="/complaints/new" class="row">
+    <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+    <textarea name="text" rows="2" placeholder="Describe the issue" required style="flex:3"></textarea>
+    <select name="severity" style="flex:0 0 150px">
+      <option value="1">1 - Low</option>
+      <option value="2">2 - Medium</option>
+      <option value="3" selected>3 - High</option>
+      <option value="4">4 - Serious</option>
+      <option value="5">5 - Critical</option>
+    </select>
+    <button type="submit">Submit</button>
+  </form>
+</div>
+<div class="card" style="overflow-x:auto">
+  <div class="row" style="margin-bottom:14px">
+    <input id="search" placeholder="Search complaints…" data-filter-rows>
+    <select id="statusFilter" data-filter-rows style="flex:0 0 160px">
+      <option value="">All statuses</option><option value="open">Open</option><option value="resolved">Resolved</option>
+    </select>
+  </div>
+  <table id="ctable">
+    <tr><th>#</th><th>From</th><th>Complaint</th><th>Severity</th><th>Status</th></tr>
+    <% if (complaints.length) { %>
+      <% for (const c of complaints) { %>
+      <tr data-status="<%= c.status %>">
+        <td>#<%= c.id %></td><td><%= c.userName %></td><td><%= c.text %></td><td><%= c.severity %></td>
+        <td><span class="pill <%= c.status %>"><%= c.status %></span></td>
+      </tr>
+      <% } %>
+    <% } else { %><tr><td colspan="5" class="muted">No complaints yet.</td></tr><% } %>
+  </table>
+</div>

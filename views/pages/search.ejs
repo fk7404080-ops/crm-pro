@@ -1,0 +1,65 @@
+<div class="topbar">
+  <div class="page-title">
+    <h2>Global Search</h2>
+    <div class="muted"><% if (q) { %>Authorized results for "<%= q %>"<% } else { %>Type in the top search bar to find records you are permitted to access<% } %></div>
+  </div>
+</div>
+
+<div data-results="search">
+<% if (isPlatformSearch) { %>
+  <div class="card">
+    <h3>Registered Businesses (<%= businesses.length %>)</h3>
+    <% if (businesses.length) { %>
+      <% for (const b of businesses) { %>
+        <div class="fu"><b><%= b.name %></b> · <%= b.ownerEmail %> · <span class="pill <%= b.status %>"><%= b.plan %> / <%= b.status %></span></div>
+      <% } %>
+    <% } else { %><div class="muted">No matching businesses.</div><% } %>
+  </div>
+<% } else { %>
+  <div class="grid2">
+    <div class="card">
+      <h3>Leads (<%= results.leads.length %>)</h3>
+      <% if (results.leads.length) { %>
+        <% for (const l of results.leads) { %><div class="fu"><b><%= l.name %></b> · <%= l.company %> · <span class="pill open"><%= l.stage %></span> · $<%= formatMoney(l.value) %></div><% } %>
+      <% } else { %><div class="muted">No matching leads.</div><% } %>
+    </div>
+
+    <div class="card">
+      <h3>Customers (<%= results.contacts.length %>)</h3>
+      <% if (results.contacts.length) { %>
+        <% for (const c of results.contacts) { %><div class="fu"><b><%= c.name %></b> · <%= c.email %> · <%= c.company %></div><% } %>
+      <% } else { %><div class="muted">No matching customers.</div><% } %>
+    </div>
+
+    <div class="card">
+      <h3>Invoices (<%= results.invoices.length %>)</h3>
+      <% if (results.invoices.length) { %>
+        <% for (const i of results.invoices) { %><div class="fu"><b><%= i.number %></b> · <%= i.customerName %> · <span class="pill <%= i.status %>"><%= i.status %></span> · $<%= formatMoney(i.total) %></div><% } %>
+      <% } else { %><div class="muted">No matching invoices.</div><% } %>
+    </div>
+
+    <div class="card">
+      <h3>Follow-ups (<%= results.followups.length %>)</h3>
+      <% if (results.followups.length) { %>
+        <% for (const f of results.followups) { %><div class="fu"><b><%= f.title %></b> · <%= f.lead %> · <%= f.due %></div><% } %>
+      <% } else { %><div class="muted">No matching follow-ups.</div><% } %>
+    </div>
+
+    <div class="card">
+      <h3>Notes (<%= results.notes.length %>)</h3>
+      <% if (results.notes.length) { %>
+        <% for (const n of results.notes) { %><div class="fu"><%= n.text %> <span class="muted">· <%= n.author %></span></div><% } %>
+      <% } else { %><div class="muted">No matching notes.</div><% } %>
+    </div>
+
+    <% if (user.isOwner) { %>
+    <div class="card">
+      <h3>Employees (<%= results.employees.length %>)</h3>
+      <% if (results.employees.length) { %>
+        <% for (const u of results.employees) { %><div class="fu"><b><%= u.name %></b> · <%= u.email %> · <span class="role-badge <%= u.role %>"><%= u.roleLabel %></span></div><% } %>
+      <% } else { %><div class="muted">No matching employees.</div><% } %>
+    </div>
+    <% } %>
+  </div>
+<% } %>
+</div>

@@ -1,0 +1,82 @@
+<div class="head-row">
+  <div>
+    <h1>{{ 'All Business Leads' if is_owner else 'My Assigned Leads' }}</h1>
+    <p class="muted">{{ 'Assign leads individually to employees and track progress.' if is_owner else 'You can only view and update leads assigned to you.' }}</p>
+  </div>
+  <div class="actions-inline">
+    <a class="btn ghost" href="/pipeline">Board View</a>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <h3>Add Lead</h3>
+  <form method="post" action="/pipeline/add" class="form-row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="back" value="/leads">
+    <input name="name" placeholder="Lead name" required maxlength="80">
+    <input name="company" placeholder="Company" required maxlength="80">
+    <input name="value" type="number" min="0" placeholder="Value" required>
+    <select name="stage">{% for s in stages %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select>
+    <input name="source" placeholder="Source" value="Website" maxlength="40">
+    {% if is_owner %}
+      <select name="assigned_to">
+        <option value="">Unassigned</option>
+        {% for m in team %}<option value="{{ m.id }}">{{ m.name }} ({{ m.role_label }})</option>{% endfor %}
+      </select>
+    {% endif %}
+    <button class="btn" type="submit">Add Lead</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="head-row">
+    <h3>Leads ({{ leads|length }})</h3>
+    <div class="small">
+      Sort:
+      {% for key, label in [('value','Value'),('name','Name'),('company','Company'),('stage','Stage'),('date','Date')] %}
+        <a href="/leads?sort={{ key }}" style="margin-left:6px;font-weight:{{ '700' if sort_by == key else '400' }}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  {% if leads %}
+    <table class="tbl"><thead><tr><th>Name</th><th>Company</th><th>Value</th><th>Stage</th><th>Risk</th><th>Source</th><th>Assigned To</th><th>Actions</th></tr></thead><tbody>
+      {% for l in leads %}
+        {% set score, label = risks[l.id] %}
+        <tr>
+          <td><strong>{{ l.name }}</strong></td>
+          <td>{{ l.company }}</td>
+          <td>{{ l.value|money(currency) }}</td>
+          <td><span class="pill">{{ l.stage }}</span></td>
+          <td><span class="pill {{ 'bad' if label == 'High' else ('warn' if label == 'Medium' else 'ok') }}">{{ label }} ({{ score }})</span></td>
+          <td>{{ l.source }}</td>
+          <td>
+            {% if is_owner %}
+              <form method="post" action="/pipeline/{{ l.id }}/assign" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <select name="assigned_to">
+                  <option value="">Unassigned</option>
+                  {% for m in team %}<option value="{{ m.id }}" {{ 'selected' if l.assigned_to == m.id else '' }}>{{ m.name }}</option>{% endfor %}
+                </select>
+                <button class="btn tiny ghost" type="submit">Assign</button>
+              </form>
+            {% else %}
+              <span class="pill">{{ assignee_name(l.assigned_to) }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if is_owner %}
+              <form method="post" action="/pipeline/{{ l.id }}/delete" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="btn tiny danger" type="submit">Trash</button>
+              </form>
+            {% else %}
+              <a class="small" href="/pipeline">Update</a>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody></table>
+  {% else %}
+    <p class="muted">No leads found.</p>
+  {% endif %}
+</div>

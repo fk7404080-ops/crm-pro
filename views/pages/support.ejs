@@ -1,0 +1,39 @@
+<div class="topbar"><div class="page-title"><h2>Support</h2><div class="muted"><%= user.isOwner ? 'Contact the Platform Owner or answer employee reports' : 'Report an issue directly to your business owner' %></div></div></div>
+
+<div class="card">
+  <h3><%= user.isOwner ? 'Message Platform Support' : 'Report to your owner' %></h3>
+  <form method="post" action="/support/new" class="stack">
+    <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+    <input name="subject" placeholder="Subject" maxlength="120" required>
+    <textarea name="body" rows="4" placeholder="Describe the issue" maxlength="2000" required></textarea>
+    <div class="row"><button type="submit">Send message</button></div>
+  </form>
+  <% if (user.isOwner && supportEmail) { %>
+    <p class="muted" style="margin-bottom:0;font-size:12px">Or email directly: <a href="mailto:<%= supportEmail %>"><strong><%= supportEmail %></strong></a></p>
+  <% } %>
+</div>
+
+<div class="notes">
+  <% if (tickets.length) { %>
+    <% for (const t of tickets) { %>
+    <div class="note">
+      <div class="row" style="justify-content:space-between">
+        <strong><%= t.subject %></strong>
+        <span class="pill <%= t.status === 'answered' ? 'answered' : 'open' %>"><%= t.status === 'answered' ? 'Answered' : 'Open' %></span>
+      </div>
+      <p style="margin:8px 0;white-space:pre-wrap"><%= t.body %></p>
+      <div class="muted">From <%= t.authorName %> · to <%= t.target === 'platform' ? 'Platform Owner' : 'Business Owner' %></div>
+      <% if (t.reply) { %>
+      <div class="card" style="margin-top:10px;background:#f8fafc"><div class="muted">Reply from <%= t.repliedBy %></div><p style="margin:6px 0 0;white-space:pre-wrap"><%= t.reply %></p></div>
+      <% } %>
+      <% if (user.isOwner && t.target === 'owner') { %>
+      <form method="post" action="/support/<%= t.id %>/reply" class="stack" style="margin-top:10px">
+        <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+        <textarea name="reply" rows="2" placeholder="Write a reply to the employee" maxlength="2000" required></textarea>
+        <div class="row"><button type="submit" class="ghost btn-sm">Reply</button></div>
+      </form>
+      <% } %>
+    </div>
+    <% } %>
+  <% } else { %><div class="muted">No messages yet.</div><% } %>
+</div>

@@ -1,0 +1,87 @@
+<div class="head-row">
+  <div>
+    <h1>Invoices &amp; Sales</h1>
+    <p class="muted">Tax rate: {{ tax_rate }}% · Currency: {{ currency }}</p>
+  </div>
+  <a class="btn ghost" href="/export/invoices.csv">Export CSV</a>
+</div>
+
+<div class="grid four" style="margin-bottom:16px">
+  <div class="card kpi"><div class="label">Total Invoices</div><div class="big">{{ summary.count }}</div></div>
+  <div class="card kpi"><div class="label">Collected (Paid)</div><div class="big">{{ summary.paid|money(currency) }}</div></div>
+  <div class="card kpi"><div class="label">Pending / Sent</div><div class="big">{{ summary.pending|money(currency) }}</div></div>
+  <div class="card kpi"><div class="label">Overdue</div><div class="big">{{ summary.overdue|money(currency) }}</div></div>
+</div>
+
+{% if can_create %}
+<div class="card" style="margin-bottom:16px">
+  <h3>Create Invoice</h3>
+  <form method="post" action="/invoices/add" class="form-row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input name="customer_name" placeholder="Customer name" required maxlength="80">
+    <input name="description" placeholder="Description" required maxlength="200">
+    <input name="amount" type="number" min="1" placeholder="Amount" required>
+    <input name="due_date" type="date" value="{{ today }}" required>
+    <select name="status">{% for s in statuses %}<option value="{{ s }}">{{ s|capitalize }}</option>{% endfor %}</select>
+    {% if is_owner %}
+      <select name="assigned_to">
+        <option value="">Unassigned</option>
+        {% for m in team %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}
+      </select>
+    {% endif %}
+    <button class="btn" type="submit">Create Invoice</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>Invoices</h3>
+  {% if invoices %}
+    <table class="tbl"><thead><tr><th>Number</th><th>Customer</th><th>Description</th><th>Total</th><th>Due</th><th>Status</th><th>Assigned</th>{% if is_owner %}<th>Delete</th>{% endif %}</tr></thead><tbody>
+      {% for i in invoices %}
+        <tr>
+          <td><strong>{{ i.number }}</strong></td>
+          <td>{{ i.customer_name }}</td>
+          <td>{{ i.description }}</td>
+          <td>{{ i.total|money(currency) }}</td>
+          <td>{{ i.due_date }}</td>
+          <td>
+            {% if can_create %}
+              <form method="post" action="/invoices/{{ i.id }}/status" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <select name="status">{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == i.status else '' }}>{{ s|capitalize }}</option>{% endfor %}</select>
+                <button class="btn tiny ghost" type="submit">Save</button>
+              </form>
+            {% else %}
+              <span class="pill {{ 'ok' if i.status == 'paid' else ('bad' if i.status == 'overdue' else 'warn') }}">{{ i.status }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if is_owner %}
+              <form method="post" action="/invoices/{{ i.id }}/assign" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <select name="assigned_to">
+                  <option value="">Unassigned</option>
+                  {% for m in team %}<option value="{{ m.id }}" {{ 'selected' if i.assigned_to == m.id else '' }}>{{ m.name }}</option>{% endfor %}
+                </select>
+                <button class="btn tiny ghost" type="submit">Assign</button>
+              </form>
+            {% else %}
+              <span class="pill">{{ assignee_name(i.assigned_to) }}</span>
+            {% endif %}
+          </td>
+          {% if is_owner %}
+          <td>
+            <form method="post" action="/invoices/{{ i.id }}/delete" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="btn tiny danger" type="submit">Trash</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+    </tbody></table>
+  {% else %}
+    <p class="muted">No invoices yet.</p>
+  {% endif %}
+</div>

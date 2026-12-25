@@ -1,0 +1,7 @@
+<form method="post" action="/settings/otp/confirm">
+  <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+  <label for="code">6-digit code</label>
+  <input id="code" class="otp-input" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required autofocus>
+  <button type="submit">Turn on</button>
+</form>
+<div class="switch"><a href="/settings">Cancel</a></div>

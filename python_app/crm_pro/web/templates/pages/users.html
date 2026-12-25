@@ -1,0 +1,163 @@
+<div class="topbar">
+  <div class="page-title">
+    <h2>Team &amp; Permissions</h2>
+    <div class="muted">Manage {{ members|length }} team members, IDs, departments, invitations, and permissions. Actual passwords are never visible.</div>
+  </div>
+  <div class="topbar-actions">
+    <a class="btn ghost" href="/export/users.csv">Export CSV</a>
+    <form method="post" action="/undo" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="ghost" type="submit">Undo Remove</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <form method="get" action="/users" class="row" style="margin-bottom:18px">
+    <input name="q" value="{{ q }}" placeholder="Search team by name (Trie prefix search)">
+    <button class="ghost" type="submit">Filter</button>
+    <a class="btn ghost" href="/users">Show all</a>
+  </form>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead><tr><th>Member</th><th>ID &amp; Username</th><th>Contact</th><th>Role</th><th>Permissions</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for m in members %}
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:11px;min-width:170px">
+                <div class="avatar" style="width:36px;height:36px;font-size:13px">{{ m.name[0] }}</div>
+                <div>
+                  <strong>{{ m.name }}</strong>
+                  <div class="muted" style="font-size:12px">{{ m.job_title or m.role_label }}{{ ' · ' + m.department if m.department else '' }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="emp-id">{{ m.employee_code or ('OWN-001' if m.is_owner else 'EMP') }}</span>
+              {% if m.username %}<div class="muted" style="font-size:12px;margin-top:3px">@{{ m.username }}</div>{% endif %}
+            </td>
+            <td>
+              <div style="font-size:13px">{{ m.email }}</div>
+              {% if m.phone %}<div class="muted" style="font-size:12px">{{ m.phone }}</div>{% endif %}
+            </td>
+            <td><span class="role-badge {{ m.role.value }}">{{ m.role_label }}</span></td>
+            <td>
+              {% if m.is_owner %}
+                <span class="muted">Full business permissions</span>
+              {% else %}
+                <form method="post" action="/users/{{ m.id }}/permissions" class="stack" style="gap:8px;min-width:270px">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <div class="perm-grid">
+                    <label class="perm-item"><input type="checkbox" name="can_edit_leads" {{ 'checked' if m.permissions.can_edit_leads else '' }}> Leads</label>
+                    <label class="perm-item"><input type="checkbox" name="can_edit_customers" {{ 'checked' if m.permissions.can_edit_customers else '' }}> Customers</label>
+                    <label class="perm-item"><input type="checkbox" name="can_view_sales" {{ 'checked' if m.permissions.can_view_sales else '' }}> Sales</label>
+                    <label class="perm-item"><input type="checkbox" name="can_create_invoices" {{ 'checked' if m.permissions.can_create_invoices else '' }}> Invoices</label>
+                    <label class="perm-item"><input type="checkbox" name="can_view_reports" {{ 'checked' if m.permissions.can_view_reports else '' }}> Reports</label>
+                  </div>
+                  <div><button class="ghost btn-sm" type="submit">Save permissions</button></div>
+                </form>
+              {% endif %}
+            </td>
+            <td>
+              {% if not m.is_owner %}
+                <form method="post" action="/users/{{ m.id }}/delete" class="inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="danger btn-sm" type="submit">Remove</button>
+                </form>
+              {% else %}<span class="muted">Owner</span>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Invite Employee (Recommended)</h3>
+    <p class="muted" style="margin-top:0;font-size:13px">Generates a single-use link where the employee sets their own private password.</p>
+    <form method="post" action="/users/invite" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input name="name" placeholder="Full name" required maxlength="80">
+      <input name="email" type="email" placeholder="employee@company.com" required>
+      <div class="perm-grid">
+        <label class="perm-item"><input type="checkbox" name="can_edit_leads" checked> Edit leads</label>
+        <label class="perm-item"><input type="checkbox" name="can_edit_customers" checked> Edit customers</label>
+        <label class="perm-item"><input type="checkbox" name="can_view_sales" checked> View sales</label>
+        <label class="perm-item"><input type="checkbox" name="can_create_invoices"> Create invoices</label>
+        <label class="perm-item"><input type="checkbox" name="can_view_reports"> Reports</label>
+      </div>
+      <button type="submit" style="align-self:flex-start">Generate Invite Link</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Add Employee Directly</h3>
+    <p class="muted" style="margin-top:0;font-size:13px">Add a team member with employee ID, username, department, and role permissions.</p>
+    <form method="post" action="/users/add" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="row">
+        <input name="name" placeholder="Full name" required maxlength="80">
+        <input name="username" placeholder="Username (e.g. ayesha.r)">
+      </div>
+      <div class="row">
+        <input name="email" type="email" placeholder="employee@company.com" required>
+        <input name="employee_code" placeholder="ID (e.g. EMP-1013)">
+      </div>
+      <div class="row">
+        <input name="department" placeholder="Department">
+        <input name="job_title" placeholder="Job title">
+      </div>
+      <div class="row">
+        <input name="phone" placeholder="Phone (+1 555 0140)">
+        <input name="password" type="password" placeholder="Temporary password (10+ chars)" required minlength="10">
+      </div>
+      <div class="perm-grid">
+        <label class="perm-item"><input type="checkbox" name="can_edit_leads" checked> Edit leads</label>
+        <label class="perm-item"><input type="checkbox" name="can_edit_customers" checked> Edit customers</label>
+        <label class="perm-item"><input type="checkbox" name="can_view_sales" checked> View sales</label>
+        <label class="perm-item"><input type="checkbox" name="can_create_invoices"> Create invoices</label>
+        <label class="perm-item"><input type="checkbox" name="can_view_reports"> Reports</label>
+      </div>
+      <button type="submit" style="align-self:flex-start">Add Employee</button>
+    </form>
+  </div>
+</div>
+
+{% if pending_invites %}
+<div class="card">
+  <h3>Pending Invitations</h3>
+  <div class="table-wrap">
+    <table class="tbl"><thead><tr><th>Name</th><th>Email</th><th>Invited By</th><th>Accept Link</th></tr></thead><tbody>
+      {% for inv in pending_invites %}
+        <tr><td>{{ inv.name }}</td><td>{{ inv.email }}</td><td>{{ inv.invited_by }}</td><td><code>/invite/{{ inv.token }}</code></td></tr>
+      {% endfor %}
+    </tbody></table>
+  </div>
+</div>
+{% endif %}
+
+{% if deleted_members %}
+<div class="card">
+  <h3>Removed Employees (Soft-Deleted)</h3>
+  <div class="table-wrap">
+    <table class="tbl"><thead><tr><th>Name</th><th>Email</th><th>Deleted</th><th>Restore</th></tr></thead><tbody>
+      {% for m in deleted_members %}
+        <tr>
+          <td>{{ m.name }}</td>
+          <td>{{ m.email }}</td>
+          <td class="small muted">{{ m.deleted_at }}</td>
+          <td>
+            <form method="post" action="/users/{{ m.id }}/restore" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="ghost btn-sm" type="submit">Restore</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody></table>
+  </div>
+</div>
+{% endif %}

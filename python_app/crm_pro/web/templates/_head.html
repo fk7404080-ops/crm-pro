@@ -1,0 +1,6 @@
+<meta name="description" content="{{ meta_description }}">
+{% if indexable %}<link rel="canonical" href="{{ site_url }}{{ request.path }}">{% else %}<meta name="robots" content="noindex">{% endif %}
+<meta property="og:type" content="website"><meta property="og:title" content="CRM Pro · Every lead, in its place">
+<meta property="og:description" content="{{ meta_description }}"><meta property="og:url" content="{{ site_url }}{{ request.path }}">
+<meta property="og:image" content="{{ site_url }}/static/og.png"><meta name="twitter:card" content="summary_large_image">
+{% if ga_id %}<script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_id }}"></script><script src="/static/js/ga.js" data-id="{{ ga_id }}" defer></script>{% endif %}

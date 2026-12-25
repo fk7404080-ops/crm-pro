@@ -1,0 +1,11 @@
+<form method="post" action="/login/otp" id="otpForm">
+  <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+  <label for="code">6-digit code</label>
+  <input id="code" class="otp-input" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required autofocus>
+  <button type="submit">Verify</button>
+</form>
+<form method="post" action="/login/otp/resend">
+  <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+  <button type="submit" class="ghost">Send a new code</button>
+</form>
+<div class="switch"><a href="/login">Back to sign in</a></div>

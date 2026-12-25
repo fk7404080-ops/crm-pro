@@ -1,0 +1,43 @@
+<div class="topbar">
+  <div class="page-title"><h2>Notes</h2><div class="muted">Capture context across leads and deals</div></div>
+  <button type="button" data-open-dialog="dlg-note">+ New note</button>
+</div>
+<dialog id="dlg-note">
+  <h3>New note</h3>
+  <form method="post" action="/notes/add" class="stack">
+    <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+    <textarea name="text" rows="4" placeholder="Write a note" required></textarea>
+    <div class="row"><button type="button" class="ghost" data-close-dialog>Cancel</button><button type="submit">Save note</button></div>
+  </form>
+</dialog>
+<div class="card">
+  <form method="get" class="row" data-live-search="notes">
+    <input name="q" value="<%= q %>" placeholder="Search notes">
+    <button type="submit" class="ghost">Search</button>
+  </form>
+</div>
+<div data-results="notes">
+<div class="notes">
+  <% if (notes.length) { %>
+    <% for (const n of notes) { %>
+    <div class="note <%= n.pinned ? 'pinned' : '' %>">
+      <p style="margin:0 0 12px;white-space:pre-wrap"><%= n.text %></p>
+      <div class="row" style="justify-content:space-between">
+        <span class="muted"><%= n.author %><%= n.pinned ? ' · pinned' : '' %></span>
+        <div class="row" style="flex:0 0 auto">
+          <form method="post" action="/notes/<%= n.id %>/pin">
+            <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+            <button class="ghost btn-sm" type="submit"><%= n.pinned ? 'Unpin' : 'Pin' %></button>
+          </form>
+          <form method="post" action="/notes/<%= n.id %>/delete">
+            <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+            <button class="danger btn-sm" type="submit">Delete</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <% } %>
+  <% } else { %><div class="muted">No notes yet.</div><% } %>
+</div>
+<%- include("../partials/pager", { pager }) %>
+</div>

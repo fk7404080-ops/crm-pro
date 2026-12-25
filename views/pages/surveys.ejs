@@ -1,0 +1,50 @@
+<div class="topbar">
+  <div class="page-title"><h2>Surveys</h2><div class="muted">Vote, share and review results</div></div>
+</div>
+<% if (user.isOwner) { %>
+<div class="card">
+  <h3>Create survey</h3>
+  <form method="post" action="/surveys/new" class="row">
+    <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+    <input name="title" placeholder="Survey title" required style="flex:2">
+    <input name="options" placeholder="Options, comma separated" required style="flex:2">
+    <button type="submit">Create</button>
+  </form>
+</div>
+<% } %>
+<% if (surveys.length) { %>
+  <% for (const s of surveys) { const total = s.voters.size; %>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h3 style="margin:0"><%= s.title %></h3>
+      <div class="row" style="flex:0 0 auto">
+        <span class="muted"><%= total %> votes</span>
+        <a class="btn ghost btn-sm" href="/surveys/<%= s.id %>/share">Share</a>
+        <% if (user.isOwner) { %>
+        <form method="post" action="/surveys/<%= s.id %>/delete" class="inline-form">
+          <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+          <button class="danger btn-sm" type="submit">Delete</button>
+        </form>
+        <% } %>
+      </div>
+    </div>
+    <% s.options.forEach((opt, i) => { const v = s.votes[i]; %>
+    <div style="margin-top:12px">
+      <div class="row" style="justify-content:space-between"><span><%= opt %></span><b><%= v %></b></div>
+      <div class="opt-bar"><div style="width: <%= total ? (v / total * 100) : 0 %>%"></div></div>
+    </div>
+    <% }) %>
+    <div class="options">
+      <% s.options.forEach((opt, i) => { %>
+      <form method="post" action="/surveys/<%= s.id %>/vote" class="inline-form">
+        <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+        <input type="hidden" name="option" value="<%= i %>">
+        <button type="submit" <%= s.voters.has(user.id) ? 'disabled' : '' %>><%= opt %></button>
+      </form>
+      <% }) %>
+    </div>
+  </div>
+  <% } %>
+<% } else { %>
+<div class="card muted">No surveys yet.</div>
+<% } %>

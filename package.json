@@ -1,0 +1,31 @@
+{
+  "name": "crm-pro",
+  "version": "3.0.0",
+  "description": "Multi-business CRM built around data structures, OOP and a layered architecture",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check lib/config.js && node --check lib/mailer.js && node --check lib/httpSecurity.js && node --check lib/viewHelpers.js && node --check lib/security.js && node --check lib/dataStructures.js && node --check lib/models.js && node --check lib/services.js && node --check lib/tenancy.js && node --check lib/routes/auth.js && node --check lib/routes/accounts.js && node --check lib/routes/workspace.js && node --check lib/routes/support.js",
+    "lint": "node --check server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.303.0",
+    "@opentelemetry/sdk-node": "^0.303.0",
+    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.1",
+    "bullmq": "^6.9.1",
+    "compression": "^1.8.2",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "ioredis": "^6.2.0",
+    "pg": "^8.23.1"
+  }
+}

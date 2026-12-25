@@ -1,0 +1,149 @@
+<div class="topbar">
+  <div class="page-title">
+    <h2>Platform Admin Console</h2>
+    <div class="muted">Manage registered businesses, subscriptions, backups &amp; system logs. Private customer data, invoices and passwords are never visible here.</div>
+  </div>
+  <form method="post" action="/platform/backup/create" class="inline-form">
+    <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+    <button type="submit">+ Create Backup Snapshot</button>
+  </form>
+</div>
+
+<div class="stats">
+  <div class="card stat"><div class="label">Total Businesses</div><div class="value"><%= totals.businesses %></div><div class="muted"><%= totals.active %> active · <%= totals.suspended %> suspended</div></div>
+  <div class="card stat"><div class="label">Total Employees</div><div class="value"><%= totals.totalEmployees %></div><div class="muted"><%= activeSessionCount %> active sessions</div></div>
+  <div class="card stat"><div class="label">Contract Worth (MRR)</div><div class="value" style="color:#0369a1">$<%= formatMoney(totals.mrr) %></div></div>
+  <div class="card stat"><div class="label">Open Support Tickets</div><div class="value"><%= totals.openMessages %></div></div>
+</div>
+
+<div class="card" style="overflow-x:auto">
+  <h3>Registered Businesses &amp; Subscriptions</h3>
+  <table>
+    <thead>
+      <tr><th>Business</th><th>Owner</th><th>Users</th><th>Records Count</th><th>Plan &amp; Status</th><th>Worth ($)</th><th>Account Control</th></tr>
+    </thead>
+    <tbody>
+    <% if (overview.length) { %>
+      <% for (const b of overview) { %>
+      <tr>
+        <td><b><%= b.name %></b><div class="muted" style="font-size:11px">Joined <%= b.createdAt %></div></td>
+        <td><%= b.ownerEmail %></td>
+        <td><%= b.employees + 1 %></td>
+        <td style="font-size:12px" class="muted"><%= b.leadsCount %> leads · <%= b.complaintsCount %> complaints · <%= b.openTickets %> tickets</td>
+        <td colspan="2">
+          <form method="post" action="/platform/<%= b.businessId %>/subscription" class="row" style="flex-wrap:nowrap;gap:6px">
+            <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+            <select name="plan" style="padding:6px 8px;font-size:12px">
+              <% for (const p of plans) { %><option value="<%= p %>" <%= b.plan === p ? 'selected' : '' %>><%= p %></option><% } %>
+            </select>
+            <select name="status" style="padding:6px 8px;font-size:12px">
+              <% for (const st of statuses) { %><option value="<%= st %>" <%= b.status === st ? 'selected' : '' %>><%= st %></option><% } %>
+            </select>
+            <input name="value" type="number" min="0" value="<%= b.dealValue %>" style="width:90px;padding:6px 8px;font-size:12px">
+            <button type="submit" class="ghost btn-sm">Save</button>
+          </form>
+        </td>
+        <td>
+          <% if (b.status === 'suspended') { %>
+            <form method="post" action="/platform/<%= b.businessId %>/status">
+              <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+              <input type="hidden" name="status" value="active">
+              <button type="submit" class="btn-sm">Reactivate</button>
+            </form>
+          <% } else { %>
+            <form method="post" action="/platform/<%= b.businessId %>/status">
+              <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+              <input type="hidden" name="status" value="suspended">
+              <button type="submit" class="danger btn-sm">Suspend</button>
+            </form>
+          <% } %>
+        </td>
+      </tr>
+      <% } %>
+    <% } else { %>
+      <tr><td colspan="7" class="muted">No businesses registered yet.</td></tr>
+    <% } %>
+    </tbody>
+  </table>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Technical Settings</h3>
+    <form method="post" action="/platform/settings" class="stack">
+      <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+      <label class="perm-item" style="width:fit-content">
+        <input type="checkbox" name="allowNewSignups" <%= tech.allowNewSignups ? 'checked' : '' %>> Allow new business registrations
+      </label>
+      <input name="maintenanceBanner" value="<%= tech.maintenanceBanner %>" placeholder="Optional platform announcement / maintenance banner">
+      <div class="muted" style="font-size:12px">Session lifetime: <%= tech.sessionTimeoutHours %>h · Password hashing: salted scrypt</div>
+      <div><button type="submit">Save technical settings</button></div>
+    </form>
+  </div>
+
+  <div class="card" style="overflow-x:auto">
+    <h3>Database Backups</h3>
+    <table>
+      <tr><th>Snapshot</th><th>Created</th><th>Scope</th><th></th></tr>
+      <% if (backups.length) { %>
+        <% for (const bk of backups) { %>
+        <tr>
+          <td><b><%= bk.id %></b></td>
+          <td style="font-size:12px"><%= bk.createdAt %></td>
+          <td style="font-size:12px"><%= bk.businessCount %> businesses · <%= bk.userCount %> users</td>
+          <td><a class="btn ghost btn-sm" href="/platform/backup/<%= bk.id %>/download">Download JSON</a></td>
+        </tr>
+        <% } %>
+      <% } else { %><tr><td colspan="4" class="muted">No backups created yet.</td></tr><% } %>
+    </table>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card" style="overflow-x:auto">
+    <h3>Platform Support Inbox</h3>
+    <% if (inbox.length) { %>
+      <% for (const item of inbox) { const t = item.ticket; %>
+      <div class="note" style="margin-bottom:12px">
+        <div class="row" style="justify-content:space-between">
+          <strong><%= t.subject %></strong>
+          <span class="pill <%= t.status === 'answered' ? 'answered' : 'open' %>"><%= item.businessName %> · <%= t.status %></span>
+        </div>
+        <p style="margin:8px 0;white-space:pre-wrap"><%= t.body %></p>
+        <div class="muted">From <%= t.authorName %></div>
+        <% if (t.reply) { %>
+          <div class="card" style="margin-top:8px;background:#f8fafc"><div class="muted">Reply from <%= t.repliedBy %></div><p style="margin:4px 0 0"><%= t.reply %></p></div>
+        <% } %>
+        <form method="post" action="/platform/<%= item.businessId %>/messages/<%= t.id %>/reply" class="stack" style="margin-top:8px">
+          <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+          <textarea name="reply" rows="2" placeholder="Reply to business owner" required></textarea>
+          <div><button type="submit" class="ghost btn-sm">Reply</button></div>
+        </form>
+      </div>
+      <% } %>
+    <% } else { %><div class="muted">No support messages.</div><% } %>
+  </div>
+
+  <div class="card" style="overflow-x:auto">
+    <h3>Platform Audit &amp; Login History</h3>
+    <table>
+      <tr><th>Time</th><th>Event</th><th>Details</th></tr>
+      <% for (const l of platformLogs.slice(0, 12)) { %>
+        <tr><td style="font-size:11px;white-space:nowrap" class="muted"><%= l.time %></td><td><span class="pill user"><%= l.action %></span></td><td style="font-size:12px"><%= l.details %></td></tr>
+      <% } %>
+    </table>
+    <h3 style="margin-top:16px">Recent Logins</h3>
+    <table>
+      <tr><th>Time</th><th>Email</th><th>Business</th><th>Status</th></tr>
+      <% for (const lh of loginHistory.slice(0, 8)) { %>
+        <tr><td style="font-size:11px;white-space:nowrap" class="muted"><%= lh.time %></td><td style="font-size:12px"><%= lh.email %></td><td style="font-size:12px"><%= lh.business %></td><td><span class="pill <%= lh.success ? 'paid' : 'overdue' %>"><%= lh.success ? 'OK' : 'Denied' %></span></td></tr>
+      <% } %>
+    </table>
+    <% if (systemErrors.length) { %>
+      <h3 style="margin-top:16px">System Errors (<%= systemErrors.length %>)</h3>
+      <% for (const e of systemErrors.slice(0, 6)) { %>
+        <div class="fu" style="font-size:12px;color:#b91c1c"><b><%= e.route %></b>: <%= e.message %> <span class="muted">(<%= e.time %>)</span></div>
+      <% } %>
+    <% } %>
+  </div>
+</div>

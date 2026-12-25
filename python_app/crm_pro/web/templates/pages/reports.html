@@ -1,0 +1,44 @@
+<div class="head-row">
+  <div>
+    <h1>Business Reports</h1>
+    <p class="muted">Pipeline metrics, conversion rate, and employee-wise performance tracking.</p>
+  </div>
+  <a class="btn ghost" href="/export/invoices.csv">Export Sales CSV</a>
+</div>
+
+<div class="grid four" style="margin-bottom:16px">
+  <div class="card kpi"><div class="label">Total Pipeline</div><div class="big">{{ summary.pipeline|money(currency) }}</div></div>
+  <div class="card kpi"><div class="label">Won Revenue</div><div class="big">{{ summary.won|money(currency) }}</div></div>
+  <div class="card kpi"><div class="label">Win Rate</div><div class="big">{{ summary.win_rate }}%</div></div>
+  <div class="card kpi"><div class="label">Collected Invoices</div><div class="big">{{ summary.invoices.paid|money(currency) }}</div></div>
+</div>
+
+{% if is_owner %}
+<div class="card" style="margin-bottom:16px">
+  <h3>Employee-Wise Performance</h3>
+  <table class="tbl"><thead><tr><th>Employee</th><th>Role</th><th>Leads</th><th>Won</th><th>Conv. %</th><th>Pipeline</th><th>Customers</th><th>Open Tasks</th><th>Collected</th></tr></thead><tbody>
+    {% for r in emp_rows %}
+      <tr>
+        <td><strong>{{ r.user.name }}</strong><div class="small muted">{{ r.user.email }}</div></td>
+        <td><span class="pill">{{ r.user.role_label }}</span></td>
+        <td>{{ r.leads_count }}</td>
+        <td>{{ r.won_count }}</td>
+        <td>{{ r.conversion_rate }}%</td>
+        <td>{{ r.pipeline_value|money(currency) }}</td>
+        <td>{{ r.customers_count }}</td>
+        <td>{{ r.open_tasks }}{% if r.overdue_tasks %} <span class="bad small">({{ r.overdue_tasks }} overdue)</span>{% endif %}</td>
+        <td>{{ r.invoices_collected|money(currency) }}</td>
+      </tr>
+    {% endfor %}
+  </tbody></table>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>Pipeline Stage Breakdown</h3>
+  <table class="tbl"><thead><tr><th>Stage</th><th>Deals</th><th>Share</th></tr></thead><tbody>
+    {% for st in summary.stages %}
+      <tr><td><strong>{{ st.name }}</strong></td><td>{{ st.count }}</td><td>{{ st.pct }}%</td></tr>
+    {% endfor %}
+  </tbody></table>
+</div>

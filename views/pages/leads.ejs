@@ -1,0 +1,69 @@
+<div class="topbar">
+  <div class="page-title">
+    <h2><%= user.isOwner ? 'Leads' : 'My Assigned Leads' %></h2>
+    <div class="muted" data-count-line><%= pager.total %> found<%= user.isOwner ? ' across your business' : ' assigned to you' %></div>
+  </div>
+  <a class="btn" href="/pipeline">+ Add / Open Pipeline</a>
+</div>
+<div class="card">
+  <form method="get" class="row" data-live-search="leads">
+    <input name="q" value="<%= q %>" placeholder="Search by name or company">
+    <select name="sort" style="flex:0 0 180px">
+      <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>>Newest first</option>
+      <option value="value" <%= sort === 'value' ? 'selected' : '' %>>Highest value</option>
+      <option value="name" <%= sort === 'name' ? 'selected' : '' %>>Name A-Z</option>
+    </select>
+    <% if (user.isOwner) { %>
+    <select name="assignee" style="flex:0 0 210px">
+      <option value="">All employees</option>
+      <option value="unassigned" <%= filterAssignee === 'unassigned' ? 'selected' : '' %>>Unassigned</option>
+      <% for (const emp of employees) { %>
+        <option value="<%= emp.id %>" <%= String(filterAssignee) === String(emp.id) ? 'selected' : '' %>><%= emp.name %><%= emp.employeeCode ? ' (' + emp.employeeCode + ')' : '' %></option>
+      <% } %>
+    </select>
+    <% } %>
+    <label class="saved-only"><input type="checkbox" name="saved" value="1" <%= savedOnly ? 'checked' : '' %>> Saved only</label>
+    <button type="submit" class="ghost">Filter</button>
+  </form>
+</div>
+<div class="card" data-results="leads">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Lead &amp; Company</th><th>Source</th><th>Value</th><th>Stage</th><th>Assigned to</th></tr>
+      </thead>
+      <tbody>
+        <% if (leads.length) { %>
+          <% for (const l of leads) { %>
+          <tr>
+            <td><span class="emp-id">#<%= l.id %></span></td>
+            <td><b><%= l.name %></b><div class="muted" style="font-size:12px"><%= l.company %></div>
+              <%- include("../partials/record_actions", { type: "leads", id: l.id, isSaved: saved.has(l.id), phone: "", label: l.name }) %></td>
+            <td><span class="muted"><%= l.source %></span></td>
+            <td><b>$<%= formatMoney(l.value) %></b></td>
+            <td><span class="pill <%= l.stage === 'Won' ? 'paid' : (l.stage === 'Proposal' ? 'open' : 'user') %>"><%= l.stage %></span></td>
+            <td>
+              <% if (user.isOwner) { %>
+              <form method="post" action="/pipeline/<%= l.id %>/assign" class="inline-form">
+                <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+                <select name="assignedTo" data-autosubmit style="padding:7px 10px;font-size:12.5px">
+                  <option value="">Unassigned</option>
+                  <% for (const emp of employees) { %>
+                    <option value="<%= emp.id %>" <%= l.assignedTo === emp.id ? 'selected' : '' %>><%= emp.name %></option>
+                  <% } %>
+                </select>
+              </form>
+              <% } else { %>
+                <span class="assign-chip"><%= assigneeName(l.assignedTo) %></span>
+              <% } %>
+            </td>
+          </tr>
+          <% } %>
+        <% } else { %>
+          <tr><td colspan="6" class="muted">No leads found.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+<%- include("../partials/pager", { pager }) %>
+</div>

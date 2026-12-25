@@ -1,0 +1,48 @@
+<div class="head-row">
+  <div>
+    <h1>Follow-ups &amp; Tasks</h1>
+    <p class="muted">Assign follow-up tasks and track completion.</p>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <form method="post" action="/followups/add" class="form-row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input name="title" placeholder="Task title" required maxlength="200">
+    <input name="due" type="date" value="{{ today }}" required>
+    <input name="lead" placeholder="Related lead (optional)" maxlength="80">
+    {% if is_owner %}
+      <select name="assigned_to">
+        <option value="">Assign to...</option>
+        {% for m in team %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}
+      </select>
+    {% endif %}
+    <button class="btn" type="submit">Add Task</button>
+  </form>
+</div>
+
+<div class="card">
+  {% if followups %}
+    <table class="tbl"><thead><tr><th>Task</th><th>Lead</th><th>Due</th><th>Assigned To</th><th>Status</th><th>Action</th></tr></thead><tbody>
+      {% for f in followups %}
+        <tr>
+          <td>{{ f.title }}</td>
+          <td>{{ f.lead or '-' }}</td>
+          <td class="{{ 'bad' if (not f.done and f.due < today) else '' }}">{{ f.due }}</td>
+          <td><span class="pill">{{ assignee_name(f.assigned_to) }}</span></td>
+          <td><span class="pill {{ 'ok' if f.done else ('bad' if f.due < today else 'warn') }}">{{ 'Done' if f.done else ('Overdue' if f.due < today else 'Pending') }}</span></td>
+          <td>
+            {% if not f.done %}
+              <form method="post" action="/followups/{{ f.id }}/done" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="btn tiny" type="submit">Mark done</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody></table>
+  {% else %}
+    <p class="muted">No tasks scheduled.</p>
+  {% endif %}
+</div>

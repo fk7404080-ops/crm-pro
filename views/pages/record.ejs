@@ -1,0 +1,28 @@
+<div class="topbar">
+  <div class="page-title"><h2><%= record.name %></h2><div class="muted"><%= record.company %></div></div>
+  <a class="btn ghost" href="/<%= type %>">Back</a>
+</div>
+<div class="card">
+  <%- include("../partials/record_actions", { type, id: record.id, isSaved, phone: record.phone || "", label: record.name }) %>
+</div>
+<div class="card">
+  <h3>Comments (<%= comments.length %>)</h3>
+  <% for (const c of comments) { %>
+    <div class="fu">
+      <p style="margin:0 0 4px;white-space:pre-wrap"><%= c.text %></p>
+      <span class="muted"><%= c.author %> · <%= c.at.slice(0, 16).replace('T', ' ') %> UTC</span>
+      <% if (user.isOwner || c.authorId === user.id) { %>
+      <form method="post" action="/records/<%= type %>/<%= record.id %>/comments/<%= c.id %>/delete" class="inline-form">
+        <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+        <button type="submit" class="danger btn-sm">Delete</button>
+      </form>
+      <% } %>
+    </div>
+  <% } %>
+  <% if (!comments.length) { %><p class="muted">No comments yet.</p><% } %>
+  <form method="post" action="/records/<%= type %>/<%= record.id %>/comments" class="stack">
+    <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+    <textarea name="text" rows="3" maxlength="1000" placeholder="Write a comment" required></textarea>
+    <button type="submit">Add comment</button>
+  </form>
+</div>

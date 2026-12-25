@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: crm-pro-preview
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SEED_DEMO_USERS
+        value: "0"
+      - key: DATABASE_URL
+        sync: false
+      - key: PLATFORM_OPERATOR_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: crm-pro-kv
+          property: connectionString
+  - type: keyvalue
+    name: crm-pro-kv
+    # Free Key Value has no disk: data is lost when it restarts. Use a paid plan for real data.
+    plan: free
+    maxmemoryPolicy: noeviction
+    ipAllowList: []

@@ -1,0 +1,77 @@
+<div class="topbar">
+  <div class="page-title">
+    <h2>Pipeline</h2>
+    <div class="muted"><%= count %> leads · $<%= formatMoney(grand) %> in play<%= user.isOwner ? '' : ' (assigned to you)' %></div>
+  </div>
+  <button type="button" data-open-dialog="dlg-lead">+ Add lead</button>
+</div>
+<div class="stats">
+  <% for (const s of stages) { %>
+  <div class="card stat"><div class="label"><%= s %></div><div class="value"><%= totals[s][0] %></div><div class="muted">$<%= formatMoney(totals[s][1]) %></div></div>
+  <% } %>
+</div>
+<dialog id="dlg-lead">
+  <h3>Add lead</h3>
+  <form method="post" action="/pipeline/add" class="stack">
+    <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+    <input name="name" placeholder="Lead name" required>
+    <input name="company" placeholder="Company" required>
+    <input name="value" type="number" min="0" placeholder="Deal value ($)" required>
+    <select name="stage"><% for (const s of stages) { %><option><%= s %></option><% } %></select>
+    <input name="source" placeholder="Source (Website, Referral, Event...)" value="Direct">
+    <% if (user.isOwner) { %>
+      <select name="assignedTo">
+        <option value="">Unassigned</option>
+        <% for (const emp of employees) { %>
+          <option value="<%= emp.id %>">Assign to: <%= emp.name %></option>
+        <% } %>
+      </select>
+    <% } %>
+    <div class="row"><button type="button" class="ghost" data-close-dialog>Cancel</button><button type="submit">Save lead</button></div>
+  </form>
+</dialog>
+<div class="board">
+  <% for (const s of stages) { %>
+  <div class="col" data-drop-stage="<%= s %>">
+    <div class="col-head"><span><%= s %></span><span class="muted"><%= columns[s].length %></span></div>
+    <% if (columns[s].length) { %>
+      <% for (const l of columns[s]) { const r = risks[l.id]; %>
+      <div class="lead" draggable="true" data-lead-id="<%= l.id %>">
+        <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+          <b><%= l.name %></b>
+          <span class="risk <%= r[1] === 'High' ? 'hi' : r[1] === 'Medium' ? 'md' : 'lo' %>" title="Local risk estimate"><%= r[0] %>% risk</span>
+        </div>
+        <div class="muted"><%= l.company %></div>
+        <div style="margin-top:6px">
+          <% if (user.isOwner) { %>
+          <form method="post" action="/pipeline/<%= l.id %>/assign">
+            <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+            <select name="assignedTo" data-autosubmit style="width:100%;font-size:11.5px;padding:4px 6px">
+              <option value="">Unassigned</option>
+              <% for (const emp of employees) { %>
+                <option value="<%= emp.id %>" <%= l.assignedTo === emp.id ? 'selected' : '' %>>👤 <%= emp.name %></option>
+              <% } %>
+            </select>
+          </form>
+          <% } else { %>
+            <span class="assign-chip">👤 <%= assigneeName(l.assignedTo) %></span>
+          <% } %>
+        </div>
+        <div class="lead-foot"><b>$<%= formatMoney(l.value) %></b>
+          <form method="post" action="/pipeline/<%= l.id %>/move">
+            <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+            <select name="stage" data-autosubmit><% for (const st of stages) { %><option <%= st === l.stage ? 'selected' : '' %>><%= st %></option><% } %></select>
+          </form>
+        </div>
+        <% if (user.isOwner) { %>
+        <form method="post" action="/pipeline/<%= l.id %>/delete">
+          <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+          <button class="danger btn-sm" type="submit">Delete</button>
+        </form>
+        <% } %>
+      </div>
+      <% } %>
+    <% } else { %><div class="muted">No leads</div><% } %>
+  </div>
+  <% } %>
+</div>

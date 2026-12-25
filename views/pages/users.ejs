@@ -1,0 +1,165 @@
+<div class="topbar">
+  <div class="page-title">
+    <h2>Team &amp; Permissions</h2>
+    <div class="muted">Manage <%= pager.total %> team members, IDs, departments, invitations, and role permissions. Passwords are always hashed and hidden.</div>
+  </div>
+  <a class="btn ghost" href="/export/users.csv">Export CSV</a>
+</div>
+
+<div class="card">
+  <form method="get" class="row" style="margin-bottom:18px" data-live-search="users">
+    <input name="q" value="<%= q %>" placeholder="Search team by name">
+    <button type="submit" class="ghost">Search</button>
+    <a class="btn ghost" href="/users">Show all</a>
+  </form>
+  <div data-results="users">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Member</th><th>ID &amp; Username</th><th>Contact</th><th>Role</th><th>Permissions</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        <% for (const u of users) { %>
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:11px;min-width:170px">
+              <div class="avatar" style="width:36px;height:36px;font-size:13px"><%= u.name[0] %></div>
+              <div>
+                <b><%= u.name %></b>
+                <div class="muted" style="font-size:12px"><%= u.jobTitle || u.roleLabel %><%= u.department ? ' · ' + u.department : '' %></div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <% if (u.employeeCode) { %><span class="emp-id"><%= u.employeeCode %></span><% } else { %><span class="emp-id">OWN-001</span><% } %>
+            <% if (u.username) { %><div class="muted" style="font-size:12px;margin-top:3px">@<%= u.username %></div><% } %>
+          </td>
+          <td>
+            <div style="font-size:13px"><%= u.email %></div>
+            <% if (u.phone) { %><div class="muted" style="font-size:12px"><%= u.phone %></div><% } %>
+          </td>
+          <td><span class="role-badge <%= u.role %>"><%= u.roleLabel %></span></td>
+          <td>
+            <% if (u.isOwner) { %>
+              <span class="muted">Full business access</span>
+            <% } else { %>
+              <form method="post" action="/users/<%= u.id %>/permissions" class="stack" style="gap:8px;min-width:270px">
+                <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+                <div class="perm-grid">
+                  <label class="perm-item"><input type="checkbox" name="canEditLeads" <%= u.hasPermission('canEditLeads') ? 'checked' : '' %>> Leads</label>
+                  <label class="perm-item"><input type="checkbox" name="canEditCustomers" <%= u.hasPermission('canEditCustomers') ? 'checked' : '' %>> Customers</label>
+                  <label class="perm-item"><input type="checkbox" name="canViewSales" <%= u.hasPermission('canViewSales') ? 'checked' : '' %>> Sales</label>
+                  <label class="perm-item"><input type="checkbox" name="canCreateInvoices" <%= u.hasPermission('canCreateInvoices') ? 'checked' : '' %>> Invoices</label>
+                  <label class="perm-item"><input type="checkbox" name="canViewReports" <%= u.hasPermission('canViewReports') ? 'checked' : '' %>> Reports</label>
+                </div>
+                <div><button type="submit" class="ghost btn-sm">Save permissions</button></div>
+              </form>
+            <% } %>
+          </td>
+          <td>
+            <% if (u.id !== user.id && !u.isOwner) { %>
+              <form method="post" action="/users/<%= u.id %>/delete">
+                <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+                <button class="danger btn-sm" type="submit">Remove</button>
+              </form>
+            <% } else { %><span class="muted">Owner</span><% } %>
+          </td>
+        </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+  <%- include("../partials/pager", { pager }) %>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Invite Employee (Recommended)</h3>
+    <p class="muted" style="margin-top:0;font-size:13px">Generates a secure single-use invitation link so the employee sets their own private password.</p>
+    <form method="post" action="/users/invite" class="stack">
+      <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+      <input name="name" placeholder="Full name" required>
+      <input name="email" type="email" placeholder="employee@company.com" required>
+      <div class="perm-grid">
+        <label class="perm-item"><input type="checkbox" name="canEditLeads" checked> Edit leads</label>
+        <label class="perm-item"><input type="checkbox" name="canEditCustomers" checked> Add customers</label>
+        <label class="perm-item"><input type="checkbox" name="canViewSales" checked> View sales</label>
+        <label class="perm-item"><input type="checkbox" name="canCreateInvoices"> Create invoices</label>
+        <label class="perm-item"><input type="checkbox" name="canViewReports"> Reports</label>
+      </div>
+      <button type="submit">Generate invite link</button>
+    </form>
+    <% if (invitations.length) { %>
+      <div style="margin-top:16px">
+        <div class="muted" style="font-weight:600;margin-bottom:8px">Pending invitations</div>
+        <% for (const inv of invitations) { %>
+          <div class="invite-box" style="margin-bottom:8px">
+            <b><%= inv.name %></b> (<%= inv.email %>)<br>
+            Link: <a href="/invite/<%= inv.token %>" style="font-weight:600">/invite/<%= inv.token %></a>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h3>Create Employee Directly</h3>
+    <p class="muted" style="margin-top:0;font-size:13px">Add a team member with employee ID, username, department, and role permissions.</p>
+    <form method="post" action="/users/add" class="stack">
+      <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+      <div class="row">
+        <input name="name" placeholder="Full name" required>
+        <input name="username" placeholder="Username (e.g. ayesha.r)">
+      </div>
+      <div class="row">
+        <input name="email" type="email" placeholder="employee@company.com" required>
+        <input name="employeeCode" placeholder="ID (e.g. EMP-1013)">
+      </div>
+      <div class="row">
+        <input name="department" placeholder="Department (e.g. Enterprise Sales)">
+        <input name="jobTitle" placeholder="Job title (e.g. Account Executive)">
+      </div>
+      <div class="row">
+        <input name="phone" placeholder="Phone (+1 555 0140)">
+        <input name="password" type="password" placeholder="Temporary password (10+ chars, letter + digit)" required>
+      </div>
+      <div class="perm-grid">
+        <label class="perm-item"><input type="checkbox" name="canEditLeads" checked> Edit leads</label>
+        <label class="perm-item"><input type="checkbox" name="canEditCustomers" checked> Add customers</label>
+        <label class="perm-item"><input type="checkbox" name="canViewSales" checked> View sales</label>
+        <label class="perm-item"><input type="checkbox" name="canCreateInvoices"> Create invoices</label>
+        <label class="perm-item"><input type="checkbox" name="canViewReports"> Reports</label>
+      </div>
+      <button type="submit">Add employee</button>
+    </form>
+  </div>
+</div>
+
+<% if (deletedUsers.length) { %>
+<div class="card">
+  <h3>Removed Employees (Soft-Deleted)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Email</th><th>Deleted</th><th></th></tr>
+      </thead>
+      <tbody>
+        <% for (const u of deletedUsers) { %>
+          <tr>
+            <td><b><%= u.name %></b></td>
+            <td><%= u.email %></td>
+            <td><%= u.deletedAt.slice(0, 10) %></td>
+            <td>
+              <form method="post" action="/users/<%= u.id %>/restore">
+                <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+                <button class="ghost btn-sm" type="submit">Restore</button>
+              </form>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<% } %>

@@ -1,0 +1,45 @@
+<div class="topbar">
+  <div class="page-title">
+    <h2>Business Reports</h2>
+    <div class="muted">Pipeline metrics &amp; employee-wise performance as of <%= today %></div>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="card stat"><div class="label">Total pipeline value</div><div class="value">$<%= formatMoney(stats.pipeline) %></div><div class="muted"><%= stats.total %> active leads</div></div>
+  <div class="card stat"><div class="label">Closed-won revenue</div><div class="value" style="color:#16a34a">$<%= formatMoney(stats.won) %></div><div class="muted"><%= stats.winRate %>% win rate</div></div>
+  <div class="card stat"><div class="label">Invoices collected</div><div class="value">$<%= formatMoney(stats.invoices.paid) %></div><div class="muted"><%= stats.invoices.count %> invoices</div></div>
+  <div class="card stat"><div class="label">Pipeline health</div><div class="value"><%= stats.health %>%</div><div class="muted"><%= stats.healthLabel %></div></div>
+</div>
+
+<div class="card" style="overflow-x:auto">
+  <h3>Employee-wise Performance</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Employee</th>
+        <th>Assigned Leads</th>
+        <th>Pipeline Value</th>
+        <th>Won Deals</th>
+        <th>Conversion</th>
+        <th>Assigned Customers</th>
+        <th>Open / Overdue Tasks</th>
+        <th>Invoices Collected</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% for (const r of teamPerf) { %>
+      <tr>
+        <td><b><%= r.user.name %></b><div class="muted" style="font-size:11px"><%= r.user.email %> · <%= r.user.roleLabel %></div></td>
+        <td><%= r.leadsCount %></td>
+        <td>$<%= formatMoney(r.pipelineValue) %></td>
+        <td><%= r.wonCount %> ($<%= formatMoney(r.wonValue) %>)</td>
+        <td><span class="pill <%= r.conversionRate >= 30 ? 'resolved' : 'open' %>"><%= r.conversionRate %>%</span></td>
+        <td><%= r.customersCount %></td>
+        <td><%= r.openTasks %><% if (r.overdueTasks) { %> / <span style="color:#dc2626;font-weight:600"><%= r.overdueTasks %> overdue</span><% } %></td>
+        <td><b>$<%= formatMoney(r.invoicesCollected) %></b></td>
+      </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>

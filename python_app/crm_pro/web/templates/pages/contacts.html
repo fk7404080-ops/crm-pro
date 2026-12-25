@@ -1,0 +1,70 @@
+<div class="head-row">
+  <div>
+    <h1>{{ 'Customers & Contacts' if is_owner else 'My Assigned Customers' }}</h1>
+    <p class="muted">{{ 'Assign customers individually to employees.' if is_owner else 'Showing only customers assigned to you.' }}</p>
+  </div>
+  <form method="get" action="/contacts" class="inline-form">
+    <input name="q" value="{{ q }}" placeholder="Search customers...">
+    <button class="btn ghost" type="submit">Filter</button>
+  </form>
+</div>
+
+{% if is_owner or user.has_permission('can_edit_customers') %}
+<div class="card" style="margin-bottom:16px">
+  <h3>Add Customer</h3>
+  <form method="post" action="/contacts/add" class="form-row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input name="name" placeholder="Full name" required maxlength="80">
+    <input name="email" type="email" placeholder="Email" required>
+    <input name="phone" placeholder="Phone" maxlength="30">
+    <input name="company" placeholder="Company" required maxlength="80">
+    {% if is_owner %}
+      <select name="assigned_to">
+        <option value="">Unassigned</option>
+        {% for m in team %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}
+      </select>
+    {% endif %}
+    <button class="btn" type="submit">Add Customer</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>Customers ({{ contacts|length }})</h3>
+  {% if contacts %}
+    <table class="tbl"><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Phone</th><th>Assigned To</th>{% if is_owner %}<th>Actions</th>{% endif %}</tr></thead><tbody>
+      {% for c in contacts %}
+        <tr>
+          <td><strong>{{ c.name }}</strong></td>
+          <td>{{ c.company }}</td>
+          <td>{{ c.email }}</td>
+          <td>{{ c.phone or '-' }}</td>
+          <td>
+            {% if is_owner %}
+              <form method="post" action="/contacts/{{ c.id }}/assign" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <select name="assigned_to">
+                  <option value="">Unassigned</option>
+                  {% for m in team %}<option value="{{ m.id }}" {{ 'selected' if c.assigned_to == m.id else '' }}>{{ m.name }}</option>{% endfor %}
+                </select>
+                <button class="btn tiny ghost" type="submit">Assign</button>
+              </form>
+            {% else %}
+              <span class="pill">{{ assignee_name(c.assigned_to) }}</span>
+            {% endif %}
+          </td>
+          {% if is_owner %}
+          <td>
+            <form method="post" action="/contacts/{{ c.id }}/delete" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="btn tiny danger" type="submit">Trash</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+    </tbody></table>
+  {% else %}
+    <p class="muted">No customers found.</p>
+  {% endif %}
+</div>

@@ -1,0 +1,73 @@
+<div class="topbar">
+  <div class="page-title">
+    <h2><%= user.isOwner ? 'Customers' : 'My Assigned Customers' %></h2>
+    <div class="muted" data-count-line><%= pager.total %> found<%= user.isOwner ? ' · assign customers to employees below' : ' · private to your account' %></div>
+  </div>
+  <button type="button" data-open-dialog="dlg-contact">+ New customer</button>
+</div>
+<dialog id="dlg-contact">
+  <h3>New customer</h3>
+  <form method="post" action="/contacts/add" class="stack">
+    <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+    <input name="name" placeholder="Full name" required>
+    <input name="email" type="email" placeholder="Email" required>
+    <input name="phone" placeholder="Phone">
+    <input name="company" placeholder="Company">
+    <% if (user.isOwner) { %>
+      <select name="assignedTo">
+        <option value="">Unassigned</option>
+        <% for (const emp of employees) { %>
+          <option value="<%= emp.id %>">Assign to: <%= emp.name %></option>
+        <% } %>
+      </select>
+    <% } %>
+    <div class="row"><button type="button" class="ghost" data-close-dialog>Cancel</button><button type="submit">Save</button></div>
+  </form>
+</dialog>
+<div class="card">
+  <form method="get" class="row" data-live-search="contacts">
+    <input name="q" value="<%= q %>" placeholder="Search customers by name, email or company">
+    <label class="saved-only"><input type="checkbox" name="saved" value="1" <%= savedOnly ? 'checked' : '' %>> Saved only</label>
+    <button type="submit" class="ghost">Search</button>
+  </form>
+</div>
+<div class="card" style="overflow-x:auto" data-results="contacts">
+  <table>
+    <tr><th>Name</th><th>Email</th><th>Phone</th><th>Company</th><th>Assigned to</th><% if (user.isOwner) { %><th></th><% } %></tr>
+    <% if (contacts.length) { %>
+      <% for (const c of contacts) { %>
+      <tr>
+        <td><b><%= c.name %></b>
+          <%- include("../partials/record_actions", { type: "contacts", id: c.id, isSaved: saved.has(c.id), phone: c.phone, label: c.name }) %></td>
+        <td><%= c.email %></td>
+        <td><%= c.phone %></td>
+        <td><%= c.company %></td>
+        <td>
+          <% if (user.isOwner) { %>
+          <form method="post" action="/contacts/<%= c.id %>/assign" class="inline-form">
+            <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+            <select name="assignedTo" data-autosubmit style="padding:6px 8px;font-size:12px">
+              <option value="">Unassigned</option>
+              <% for (const emp of employees) { %>
+                <option value="<%= emp.id %>" <%= c.assignedTo === emp.id ? 'selected' : '' %>><%= emp.name %></option>
+              <% } %>
+            </select>
+          </form>
+          <% } else { %>
+            <span class="assign-chip"><%= assigneeName(c.assignedTo) %></span>
+          <% } %>
+        </td>
+        <% if (user.isOwner) { %>
+        <td>
+          <form method="post" action="/contacts/<%= c.id %>/delete">
+            <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+            <button class="danger btn-sm" type="submit">Delete</button>
+          </form>
+        </td>
+        <% } %>
+      </tr>
+      <% } %>
+    <% } else { %><tr><td colspan="6" class="muted">No customers found.</td></tr><% } %>
+  </table>
+  <%- include("../partials/pager", { pager }) %>
+</div>

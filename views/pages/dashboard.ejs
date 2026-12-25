@@ -1,0 +1,230 @@
+<div class="topbar">
+  <div class="page-title">
+    <h2>Welcome back, <%= user.name %></h2>
+    <div class="muted"><%= user.isOwner ? 'Executive business overview · Pipeline, revenue & team performance' : 'Personal workspace · Your assigned leads, customers, tasks & invoices' %></div>
+  </div>
+  <div class="topbar-actions">
+    <span class="pill user"><%= rangeLabel %></span>
+    <a class="btn" href="/pipeline">+ Add Lead</a>
+    <% if (user.isOwner) { %>
+      <a class="btn ghost" href="/users">Manage Team</a>
+      <a class="btn ghost" href="/reports">Reports</a>
+    <% } else { %>
+      <a class="btn ghost" href="/invoices">Invoices</a>
+    <% } %>
+    <form method="post" action="/undo" class="inline-form">
+      <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+      <button class="ghost" type="submit">Undo delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="kpi-strip">
+  <div class="kpi-hero">
+    <div class="label"><%= user.isOwner ? 'Total Pipeline Value' : 'My Assigned Pipeline' %></div>
+    <div class="big">$<span data-count="<%= stats.pipeline %>"><%= formatMoney(stats.pipeline) %></span></div>
+    <div class="sub"><%= stats.total %> active leads &middot; <%= stats.wonCount %> deals won</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Closed Won Revenue</div>
+    <div class="big">$<%= formatMoney(stats.won) %></div>
+    <div class="sub"><span class="chip"><%= stats.winRate %>% win rate</span></div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Invoices Collected</div>
+    <div class="big">$<%= formatMoney(stats.invoices.paid) %></div>
+    <div class="sub">$<%= formatMoney(stats.invoices.pending) %> pending &middot; $<%= formatMoney(stats.invoices.overdue) %> overdue</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label"><%= user.isOwner ? 'Team & Health' : 'Pipeline Health' %></div>
+    <div class="big"><%= stats.health %>%</div>
+    <div class="sub">
+      <%= stats.healthLabel %>
+      <% if (user.isOwner) { %> &middot; <%= teamPerf.length %> active members<% } else { %> &middot; <%= openComplaints %> open complaints<% } %>
+    </div>
+  </div>
+</div>
+
+<div class="dash-2">
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <div>
+        <h3 style="margin:0">Pipeline engagement</h3>
+        <div class="muted" style="font-size:12.5px">New leads added by month</div>
+      </div>
+      <div class="seg">
+        <button type="button" class="on">Monthly</button>
+        <button type="button">Annually</button>
+      </div>
+    </div>
+    <div class="bars">
+      <% for (const m of months) { %>
+      <div class="bar">
+        <span><%= m.count %></span>
+        <div style="height: <%= m.pct %>%"></div>
+        <span><%= m.label %></span>
+      </div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Leads by source</h3>
+    <div class="donut-row">
+      <div class="donut" style="background: <%= stats.donut %>">
+        <div class="donut-hole"><%= stats.total %><span class="muted" style="font-size:11.5px;font-weight:600">leads</span></div>
+      </div>
+      <div class="legend" style="flex:1;min-width:140px">
+        <% for (const s of stats.sources) { %>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <span><i style="background:<%= s.color %>"></i><%= s.name %></span>
+          <b><%= s.count %></b>
+        </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="dash-2-even">
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <h3 style="margin:0">Pipeline stages</h3>
+      <a href="/pipeline" class="btn ghost btn-sm">Open board</a>
+    </div>
+    <% for (const s of stats.stages) { %>
+    <div class="funnel-row">
+      <span style="width:92px;font-weight:600"><%= s.name %></span>
+      <div class="funnel-bar"><div style="width: <%= s.pct %>%"></div></div>
+      <b style="width:42px;text-align:right"><%= s.count %></b>
+    </div>
+    <% } %>
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)">
+      <div class="rings">
+        <div>
+          <div class="ring" style="background: conic-gradient(#2563eb <%= stats.winRate * 3.6 %>deg, var(--ring-track) 0)">
+            <div class="ring-in"><span data-count="<%= stats.winRate %>"><%= stats.winRate %></span>%</div>
+          </div>
+          <div class="muted" style="font-size:12px">Win rate</div>
+        </div>
+        <div>
+          <div class="ring" style="background: conic-gradient(#0ea5e9 <%= stats.health * 3.6 %>deg, var(--ring-track) 0)">
+            <div class="ring-in"><span data-count="<%= stats.health %>"><%= stats.health %></span>%</div>
+          </div>
+          <div class="muted" style="font-size:12px">Health</div>
+        </div>
+        <div>
+          <div class="ring" style="background: conic-gradient(#22c55e <%= stats.followupDonePct * 3.6 %>deg, var(--ring-track) 0)">
+            <div class="ring-in"><span data-count="<%= stats.followupDonePct %>"><%= stats.followupDonePct %></span>%</div>
+          </div>
+          <div class="muted" style="font-size:12px">Tasks done</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h3 style="margin:0">Upcoming follow-ups</h3>
+      <a href="/followups" class="btn ghost btn-sm">View all</a>
+    </div>
+    <% if (followups.length) { %>
+      <% for (const f of followups) { %>
+      <div class="fu <%= f.due < today ? 'overdue' : '' %>">
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
+          <b><%= f.title %></b>
+          <span class="pill <%= f.due < today ? 'overdue' : 'user' %>"><%= f.due %></span>
+        </div>
+        <div class="muted" style="font-size:12.5px;margin-top:3px"><%= f.lead %> &middot; <%= assigneeName(f.assignedTo) %></div>
+      </div>
+      <% } %>
+    <% } else { %>
+      <div class="muted">All follow-ups are complete.</div>
+    <% } %>
+    <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div class="muted" style="font-size:12.5px"><b><%= openComplaints %></b> open complaints of <%= totalComplaints %> total</div>
+      <% if (user.isOwner) { %>
+        <a href="/export/complaints.csv" class="btn ghost btn-sm">Export CSV</a>
+      <% } else { %>
+        <a href="/complaints" class="btn ghost btn-sm">Open complaints</a>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="row" style="justify-content:space-between;margin-bottom:14px">
+    <h3 style="margin:0"><%= user.isOwner ? 'Recent lead activity' : 'My assigned leads' %></h3>
+    <a href="/leads" class="btn ghost btn-sm">View all <%= stats.total %> leads &rarr;</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Lead</th><th>Source</th><th>Assigned to</th><th>Stage</th><th>Value</th></tr>
+      </thead>
+      <tbody>
+        <% if (stats.activity.length) { %>
+          <% for (const l of stats.activity) { %>
+          <tr>
+            <td><b><%= l.name %></b><div class="muted" style="font-size:12px"><%= l.company %></div></td>
+            <td><span class="muted"><%= l.source %></span></td>
+            <td><span class="assign-chip <%= l.assignedTo ? '' : 'unassigned' %>"><%= assigneeName(l.assignedTo) %></span></td>
+            <td><span class="pill <%= l.stage === 'Won' ? 'paid' : (l.stage === 'Proposal' ? 'open' : 'user') %>"><%= l.stage %></span></td>
+            <td><b>$<%= formatMoney(l.value) %></b></td>
+          </tr>
+          <% } %>
+        <% } else { %>
+          <tr><td colspan="5" class="muted">No leads assigned yet.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<% if (user.isOwner && teamPerf.length) { %>
+<div class="card">
+  <div class="row" style="justify-content:space-between;margin-bottom:14px">
+    <div>
+      <h3 style="margin:0">Team &amp; employee performance</h3>
+      <div class="muted" style="font-size:12.5px">Active portfolio distribution across <%= teamPerf.length %> team members</div>
+    </div>
+    <div class="actions-inline">
+      <a href="/export/users.csv" class="btn ghost btn-sm">Export team CSV</a>
+      <a href="/reports" class="btn ghost btn-sm">Full report &rarr;</a>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Member</th><th>ID / Role</th><th>Leads</th><th>Customers</th><th>Won Value</th><th>Collected</th></tr>
+      </thead>
+      <tbody>
+        <% for (const row of teamPerf) { %>
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:11px">
+              <div class="avatar" style="width:34px;height:34px;font-size:12.5px"><%= row.user.name[0] %></div>
+              <div>
+                <b><%= row.user.name %></b>
+                <div class="muted" style="font-size:12px"><%= row.user.jobTitle || row.user.roleLabel %><%= row.user.department ? ' · ' + row.user.department : '' %></div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <% if (row.user.employeeCode) { %>
+              <span class="emp-id"><%= row.user.employeeCode %></span>
+            <% } else { %>
+              <span class="role-badge owner">Owner</span>
+            <% } %>
+          </td>
+          <td><b><%= row.leadsCount %></b></td>
+          <td><%= row.customersCount %></td>
+          <td><b>$<%= formatMoney(row.wonValue) %></b></td>
+          <td>$<%= formatMoney(row.invoicesCollected) %></td>
+        </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<% } %>

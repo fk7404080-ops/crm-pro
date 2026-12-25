@@ -1,0 +1,84 @@
+<div
+  class="ai-shell card"
+  id="assistantShell"
+  data-user-key="<%= user.role %>_<%= user.businessId %>_<%= user.id %>"
+  data-first-name="<%= user.name.split(' ')[0] %>"
+  data-role-label="<%= user.roleLabel %>"
+>
+  <header class="ai-header">
+    <div class="ai-header-left">
+      <div class="ai-avatar-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2l2.1 5.6L20 10l-5.9 2.4L12 18l-2.1-5.6L4 10l5.9-2.4L12 2z"/><path d="M19 15l.8 2L22 18l-2.2 1L19 21l-.8-2L16 18l2.2-1L19 15z"/></svg>
+      </div>
+      <div>
+        <h1 class="ai-title">Smart AI Assistant</h1>
+        <p class="ai-subtitle muted">Live streaming analytics powered by DeepSeek V4.1 Flash via Deploy.com &amp; authorized CRM data</p>
+      </div>
+    </div>
+    <div class="ai-header-right">
+      <span class="role-badge <%= user.role %>"><%= user.roleLabel %></span>
+      <button type="button" class="btn ghost btn-sm" id="assistantNewChatBtn">
+        <svg viewBox="0 0 24 24" class="ai-btn-icon" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        New Chat
+      </button>
+    </div>
+  </header>
+
+  <div class="ai-stream" id="assistantMessages" aria-live="polite">
+    <div class="ai-welcome" id="assistantWelcome">
+      <div class="ai-welcome-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2l2.1 5.6L20 10l-5.9 2.4L12 18l-2.1-5.6L4 10l5.9-2.4L12 2z"/></svg>
+      </div>
+      <h2>How can I help you today, <%= user.name.split(' ')[0] %>?</h2>
+      <p class="muted">Ask anything about your CRM records or follow up naturally in conversation.</p>
+
+      <div class="ai-suggestions-panel">
+        <div class="ai-suggestions-toolbar">
+          <span class="ai-suggestions-label">Suggested Questions</span>
+          <div class="assistant-actions">
+            <button type="button" class="btn ghost btn-sm" id="assistantRefreshBtn">Refresh Suggestions</button>
+            <button type="button" class="btn ghost btn-sm" id="assistantShowMoreBtn" data-expanded="false">Show More Questions</button>
+          </div>
+        </div>
+
+        <div id="assistantSuggestions" class="assistant-categories">
+          <% for (const cat of suggestions.categories) { %>
+            <div class="assistant-cat-block">
+              <div class="assistant-cat-title"><%= cat.name %></div>
+              <div class="assistant-chip-row">
+                <% for (const q of cat.questions) { %>
+                  <button type="button" class="assistant-chip" data-question="<%= q %>"><%= q %></button>
+                <% } %>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ai-composer-wrap">
+    <form id="assistantForm" class="ai-composer" action="/api/assistant/stream" method="post">
+      <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+      <textarea
+        id="assistantInput"
+        name="question"
+        rows="1"
+        maxlength="1000"
+        placeholder="Ask a question about your leads, sales, invoices, follow-ups, or team..."
+        required
+      ></textarea>
+      <button type="button" class="ai-stop-btn" id="assistantStopBtn" aria-label="Stop generating" title="Stop generating" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      </button>
+      <button type="submit" class="ai-send-btn" id="assistantSendBtn" aria-label="Send message" title="Send message">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      </button>
+    </form>
+    <div class="ai-footnote muted">Read-only AI analyst · Cannot modify or delete CRM records · Press Enter to send, Shift+Enter for a new line</div>
+  </div>
+
+  <script type="application/json" id="assistantSuggestionsData"><%- JSON.stringify(suggestions).replace(/</g, "\\u003c") %></script>
+</div>
+
+<script src="/static/js/assistant.js" defer></script>

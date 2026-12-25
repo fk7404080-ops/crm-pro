@@ -1,0 +1,10 @@
+<div class="record-actions">
+  <form method="post" action="/records/<%= type %>/<%= id %>/bookmark" data-bookmark>
+    <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+    <button type="submit" class="ghost btn-sm magnetic" aria-pressed="<%= isSaved %>" aria-label="Save <%= label %>"><%= isSaved ? '★ Saved' : '☆ Save' %></button>
+  </form>
+  <a class="btn ghost btn-sm" href="/records/<%= type %>/<%= id %>">Comments</a>
+  <% const dial = String(phone).replace(/[^\d+]/g, ''); if (dial.length >= 5) { %>
+    <a class="btn ghost btn-sm" href="tel:<%= dial %>" data-call="<%= id %>" data-name="<%= label %>">Call</a>
+  <% } %>
+</div>

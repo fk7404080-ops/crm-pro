@@ -1,0 +1,38 @@
+name: Node checks and deploy verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+        env:
+          TEST_REDIS_URL: redis://127.0.0.1:6379/15
+
+  verify-deploy:
+    if: github.event_name == 'push' && vars.RENDER_SERVICE_ID != ''
+    needs: test
+    runs-on: ubuntu-latest
+    concurrency: render-verify
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/verify-deploy.mjs
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+          APP_URL: ${{ vars.APP_URL }}
+          COMMIT_SHA: ${{ github.sha }}

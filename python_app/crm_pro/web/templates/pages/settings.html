@@ -1,0 +1,87 @@
+<div class="head-row">
+  <div>
+    <h1>Account &amp; Security Settings</h1>
+    <p class="muted">Role: <strong>{{ role_label }}</strong> · Email: <code>{{ user.email }}</code></p>
+  </div>
+</div>
+
+<div class="grid two" style="margin-bottom:16px">
+  <div class="card">
+    <h3>Change My Password</h3>
+    <p class="small muted">Passwords are hashed with salted scrypt. No administrator can view or change your password.</p>
+    <form method="post" action="/settings/password" class="form-col">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input name="current_password" type="password" placeholder="Current password" required>
+      <input name="new_password" type="password" placeholder="New password (10+ chars, letter &amp; digit)" required minlength="10">
+      <input name="confirm" type="password" placeholder="Confirm new password" required minlength="10">
+      <button class="btn" type="submit" style="align-self:flex-start">Update Password</button>
+    </form>
+  </div>
+
+  {% if is_owner and business %}
+  <div class="card">
+    <h3>Business Settings</h3>
+    <form method="post" action="/settings/business" class="form-col">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="small">Business Name</label>
+      <input name="name" value="{{ business.name }}" required maxlength="80">
+      <label class="small">Currency</label>
+      <select name="currency">{% for c in currencies %}<option value="{{ c }}" {{ 'selected' if c == business.currency else '' }}>{{ c }}</option>{% endfor %}</select>
+      <label class="small">Default Tax Rate (%)</label>
+      <input name="tax_rate" type="number" min="0" max="50" value="{{ business.tax_rate }}">
+      <button class="btn" type="submit" style="align-self:flex-start">Save Business Settings</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <h3>Active Sessions</h3>
+  <table class="tbl"><thead><tr><th>User</th><th>IP</th><th>Created</th><th>Last Seen</th><th>Action</th></tr></thead><tbody>
+    {% for s in sessions %}
+      <tr>
+        <td>{{ s.user_name }} <span class="small muted">({{ s.email }})</span></td>
+        <td class="small">{{ s.ip }}</td>
+        <td class="small muted">{{ s.created_at }}</td>
+        <td class="small muted">{{ s.last_seen_at }}</td>
+        <td>
+          {% if s.session_id == current_sid %}
+            <span class="pill ok">Current</span>
+          {% else %}
+            <form method="post" action="/settings/sessions/{{ s.session_id }}/revoke" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="btn tiny danger" type="submit">Revoke</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="muted small">No active sessions.</td></tr>
+    {% endfor %}
+  </tbody></table>
+</div>
+
+{% if is_owner %}
+<div class="card">
+  <h3>Trash / Soft-Deleted Records</h3>
+  {% set has_trash = trash.leads or trash.contacts or trash.invoices or trash.users %}
+  {% if has_trash %}
+    <table class="tbl"><thead><tr><th>Type</th><th>Record</th><th>Deleted At</th><th>Restore</th></tr></thead><tbody>
+      {% for l in trash.leads %}
+        <tr><td>Lead</td><td>{{ l.name }} ({{ l.company }})</td><td class="small muted">{{ l.deleted_at }}</td><td><form method="post" action="/settings/restore/lead/{{ l.id }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn tiny" type="submit">Restore</button></form></td></tr>
+      {% endfor %}
+      {% for c in trash.contacts %}
+        <tr><td>Customer</td><td>{{ c.name }} ({{ c.company }})</td><td class="small muted">{{ c.deleted_at }}</td><td><form method="post" action="/settings/restore/contact/{{ c.id }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn tiny" type="submit">Restore</button></form></td></tr>
+      {% endfor %}
+      {% for i in trash.invoices %}
+        <tr><td>Invoice</td><td>{{ i.number }} · {{ i.customer_name }}</td><td class="small muted">{{ i.deleted_at }}</td><td><form method="post" action="/settings/restore/invoice/{{ i.id }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn tiny" type="submit">Restore</button></form></td></tr>
+      {% endfor %}
+      {% for u in trash.users %}
+        <tr><td>Employee</td><td>{{ u.name }} ({{ u.email }})</td><td class="small muted">{{ u.deleted_at }}</td><td><form method="post" action="/settings/restore/user/{{ u.id }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn tiny" type="submit">Restore</button></form></td></tr>
+      {% endfor %}
+    </tbody></table>
+  {% else %}
+    <p class="muted small">Trash is empty.</p>
+  {% endif %}
+</div>
+{% endif %}

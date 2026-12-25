@@ -1,0 +1,51 @@
+<div class="topbar">
+  <div class="page-title">
+    <h2>Audit &amp; Activity Logs</h2>
+    <div class="muted"><%= user.isOwner ? 'Business audit trail, employee activity and login history' : 'Your personal activity and sign-in history' %></div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card" style="overflow-x:auto">
+    <h3>Audit Trail</h3>
+    <table>
+      <tr><th>Time</th><th>Actor</th><th>Action</th><th>Details</th></tr>
+      <% if (auditEntries.length) { %>
+        <% for (const a of auditEntries) { %>
+        <tr>
+          <td style="white-space:nowrap;font-size:12px" class="muted"><%= a.time %></td>
+          <td><b><%= a.actorName %></b><div class="muted" style="font-size:11px"><%= a.actorRole %></div></td>
+          <td><span class="pill user"><%= a.action %></span></td>
+          <td><%= a.details %></td>
+        </tr>
+        <% } %>
+      <% } else { %><tr><td colspan="4" class="muted">No audit entries yet.</td></tr><% } %>
+    </table>
+  </div>
+
+  <div class="card" style="overflow-x:auto">
+    <h3>Login History</h3>
+    <table>
+      <tr><th>Time</th><th>Email</th><th>Status</th><th>IP</th></tr>
+      <% if (loginEntries.length) { %>
+        <% for (const l of loginEntries) { %>
+        <tr>
+          <td style="white-space:nowrap;font-size:12px" class="muted"><%= l.time %></td>
+          <td><%= l.email %></td>
+          <td><span class="pill <%= l.success ? 'paid' : 'overdue' %>"><%= l.success ? 'Success' : 'Failed' %></span><div class="muted" style="font-size:11px"><%= l.reason %></div></td>
+          <td style="font-size:12px"><%= l.ip %></td>
+        </tr>
+        <% } %>
+      <% } else { %><tr><td colspan="4" class="muted">No logins recorded yet.</td></tr><% } %>
+    </table>
+  </div>
+</div>
+
+<% if (user.isOwner && lines.length) { %>
+<div class="card">
+  <h3>Live Activity Feed (Linked List)</h3>
+  <ul style="padding-left:18px;line-height:1.9">
+    <% for (const line of lines) { %><li><%= line %></li><% } %>
+  </ul>
+</div>
+<% } %>
