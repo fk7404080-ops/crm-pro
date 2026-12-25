@@ -20,7 +20,7 @@
 <div class="notes">
   <% if (notes.length) { %>
     <% for (const n of notes) { %>
-    <div class="note <%= n.pinned ? 'pinned' : '' %>">
+    <div class="note <%= n.pinned ? 'pinned' : '' %>" data-reaction-key="note:<%= n.id %>">
       <p style="margin:0 0 12px;white-space:pre-wrap"><%= n.text %></p>
       <div class="row" style="justify-content:space-between">
         <span class="muted"><%= n.author %><%= n.pinned ? ' · pinned' : '' %></span>

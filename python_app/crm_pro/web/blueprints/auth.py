@@ -96,10 +96,9 @@ def signup():
                 raise ValueError("Passwords do not match.")
             PasswordPolicy.check(password)
             with svc.lock:
-                owner = svc.registry.open_business(business_name, owner_name, email, password)
-            start_session(owner)
-            flash("Your business workspace is ready!", "success")
-            return redirect(url_for("accounts.dashboard"))
+                svc.registry.open_business(business_name, owner_name, email, password)
+            flash("Your business workspace is ready. Please sign in.", "success")
+            return redirect(url_for("auth.login"))
         except ValueError as exc:
             flash(str(exc), "error")
         except AppError as exc:

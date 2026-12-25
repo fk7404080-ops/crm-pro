@@ -19,6 +19,30 @@
   </div>
 </div>
 
+<div class="dash-tabs-bar">
+  <nav class="seg" aria-label="Workspace quick tabs">
+    <a href="/dashboard" class="seg-tab on">Overview</a>
+    <a href="/leads" class="seg-tab">Leads</a>
+    <a href="/pipeline" class="seg-tab">Pipeline</a>
+    <a href="/contacts" class="seg-tab">Customers</a>
+    <a href="/documents" class="seg-tab">Documents</a>
+    <a href="/notes" class="seg-tab">Notes</a>
+    <% if (user.isOwner || user.hasPermission('canViewReports')) { %>
+      <a href="/reports" class="seg-tab">Reports</a>
+    <% } %>
+  </nav>
+</div>
+
+<% if (!(user.passkeys || []).length && user.faceIdEnabled !== false) { %>
+<div class="card row" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+  <div>
+    <strong>Link Face ID / Passkey to your account</strong>
+    <div class="muted" style="font-size:13px">Set up Face ID, Touch ID, or device passkey once so you can unlock your workspace without typing your password next time.</div>
+  </div>
+  <a class="btn" href="/settings#face-id">Set up Face ID Unlock</a>
+</div>
+<% } %>
+
 <div class="kpi-strip">
   <div class="kpi-hero">
     <div class="label"><%= user.isOwner ? 'Total Pipeline Value' : 'My Assigned Pipeline' %></div>
@@ -50,14 +74,14 @@
     <div class="row" style="justify-content:space-between;margin-bottom:8px">
       <div>
         <h3 style="margin:0">Pipeline engagement</h3>
-        <div class="muted" style="font-size:12.5px">New leads added by month</div>
+        <div class="muted" id="dashEngagementSub" style="font-size:12.5px">New leads added by month</div>
       </div>
-      <div class="seg">
-        <button type="button" class="on">Monthly</button>
-        <button type="button">Annually</button>
+      <div class="seg" data-engagement-seg>
+        <button type="button" class="on" data-tab-target="monthly">Monthly</button>
+        <button type="button" data-tab-target="annually">Annually</button>
       </div>
     </div>
-    <div class="bars">
+    <div class="bars" id="dashEngagementBars" data-engagement="<%= JSON.stringify({ months: stats.months, quarters: stats.quarters }) %>">
       <% for (const m of months) { %>
       <div class="bar">
         <span><%= m.count %></span>
@@ -144,7 +168,7 @@
     <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <div class="muted" style="font-size:12.5px"><b><%= openComplaints %></b> open complaints of <%= totalComplaints %> total</div>
       <% if (user.isOwner) { %>
-        <a href="/export/complaints.csv" class="btn ghost btn-sm">Export CSV</a>
+        <a href="/export/complaints.csv" class="btn ghost btn-sm" data-live-download data-filename="complaints.csv">Export CSV</a>
       <% } else { %>
         <a href="/complaints" class="btn ghost btn-sm">Open complaints</a>
       <% } %>
@@ -189,7 +213,7 @@
       <div class="muted" style="font-size:12.5px">Active portfolio distribution across <%= teamPerf.length %> team members</div>
     </div>
     <div class="actions-inline">
-      <a href="/export/users.csv" class="btn ghost btn-sm">Export team CSV</a>
+      <a href="/export/users.csv" class="btn ghost btn-sm" data-live-download data-filename="team.csv">Export team CSV</a>
       <a href="/reports" class="btn ghost btn-sm">Full report &rarr;</a>
     </div>
   </div>

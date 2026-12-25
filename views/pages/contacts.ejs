@@ -38,6 +38,7 @@
       <% for (const c of contacts) { %>
       <tr>
         <td><b><%= c.name %></b>
+          <div data-rating-key="rating:<%= c.id %>"></div>
           <%- include("../partials/record_actions", { type: "contacts", id: c.id, isSaved: saved.has(c.id), phone: c.phone, label: c.name }) %></td>
         <td><%= c.email %></td>
         <td><%= c.phone %></td>

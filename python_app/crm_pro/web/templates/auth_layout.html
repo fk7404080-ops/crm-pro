@@ -15,6 +15,27 @@ html[data-theme="light"] { color-scheme: light; }
 html[data-theme="dark"] { color-scheme: dark; }
 html.theme-preload *, html.theme-preload *::before, html.theme-preload *::after { transition: none !important; }
 body { margin: 0; font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 400; font-size: 16px; line-height: 1.5; color: #0f172a; background: #fff; }
+html[data-theme="dark"] body { background: #0b1220; color: #f1f5f9; }
+html[data-theme="dark"] .right { background: #0b1220; }
+html[data-theme="dark"] .right.has-owl { background: linear-gradient(180deg, #0b1220 0%, #111a2e 100%); }
+html[data-theme="dark"] .right.has-owl .box,
+html[data-theme="dark"] .box { background: #131e34; border-color: #22304c; color: #f1f5f9; }
+html[data-theme="dark"] .right:not(.has-owl) .box { background: transparent; border: 0; }
+html[data-theme="dark"] .box .sub,
+html[data-theme="dark"] .switch,
+html[data-theme="dark"] .divider { color: #94a3b8; }
+html[data-theme="dark"] .divider::before,
+html[data-theme="dark"] .divider::after { background: #22304c; }
+html[data-theme="dark"] .forgot-link,
+html[data-theme="dark"] .switch a { color: #38bdf8; }
+html[data-theme="dark"] .field input { background: #0d1628; border-color: #314468; color: #f1f5f9; }
+html[data-theme="dark"] .pw-toggle { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+html[data-theme="dark"] .gbtn { background: #182540; border-color: #314468; color: #f1f5f9; }
+html[data-theme="dark"] .gbtn:hover { background: #1e2d4f; }
+html[data-theme="dark"] .slide-track { background: #0d1628; border-color: #314468; }
+html[data-theme="dark"] .slide-label { color: #7dd3fc; }
+html[data-theme="dark"] .info-box { background: rgba(56, 189, 248, 0.12); border-color: #314468; color: #7dd3fc; }
+html[data-theme="dark"] .info-box strong { color: #e0f2fe; }
 h1, h2, h3, h4 { font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
 a, button { font-weight: 500; }
 .page { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; min-height: 100svh; }

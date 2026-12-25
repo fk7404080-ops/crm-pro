@@ -39,7 +39,7 @@
       <p class="muted">Unavailable until email delivery is configured on the server.</p>
     <% } else if (user.otpEnabled) { %>
       <p class="muted">On: password and Google sign-ins also need a code sent to <%= user.email %>.</p>
-      <form method="post" action="/settings/otp/disable" class="stack">
+      <form method="post" action="/settings/otp/disable" class="stack" data-split-confirm="Turn off">
         <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
         <input name="password" type="password" placeholder="Current password" required>
         <button type="submit" class="ghost">Turn off</button>
@@ -52,25 +52,46 @@
       </form>
     <% } %>
   </div>
-  <div class="card">
-    <h3>Face ID sign-in</h3>
+  <div class="card" id="face-id">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 style="margin:0">Face ID Unlock &amp; Passkeys</h3>
+      <span class="pill" id="biometricSupportBadge">Checking device…</span>
+    </div>
+    <p class="muted" style="margin-top:0;font-size:12px">
+      Uses device WebAuthn/Passkey cryptography. Raw biometric data never leaves your device.
+      <strong><%= (user.passkeys || []).length ? `${user.passkeys.length} device(s) linked` : 'No device linked yet — register below after signing in.' %></strong>
+    </p>
+
+    <form method="post" action="/settings/passkeys/toggle" class="row switch-row" style="justify-content:space-between;margin-bottom:14px" <%= user.faceIdEnabled !== false ? 'data-split-confirm="Disable"' : '' %>>
+      <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+      <input type="hidden" name="enabled" value="<%= user.faceIdEnabled === false ? '1' : '0' %>">
+      <div>
+        <b>Face ID / Biometric Sign-In</b>
+        <div class="muted" style="font-size:12px"><%= user.faceIdEnabled === false ? 'Disabled (password sign-in required)' : 'Enabled for compatible devices' %></div>
+      </div>
+      <button type="submit" class="<%= user.faceIdEnabled === false ? '' : 'ghost' %> btn-sm">
+        <%= user.faceIdEnabled === false ? 'Enable Face ID Unlock' : 'Disable' %>
+      </button>
+    </form>
+
     <% for (const k of (user.passkeys || [])) { %>
-      <form method="post" action="/settings/passkeys/delete" class="row">
+      <form method="post" action="/settings/passkeys/delete" class="row" style="margin-bottom:8px" data-split-confirm="Remove">
         <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
         <input type="hidden" name="id" value="<%= k.id %>">
-        <span>Face ID set up on <%= k.createdAt.slice(0, 10) %></span>
+        <span><b><%= k.label || 'Passkey' %></b> <span class="muted" style="font-size:12px">· added <%= k.createdAt.slice(0, 10) %></span></span>
         <button type="submit" class="danger btn-sm">Remove</button>
       </form>
     <% } %>
     <div class="stack" id="passkeyAdd">
-      <input id="passkeyPassword" type="password" placeholder="Current password" autocomplete="current-password">
-      <button type="button" id="passkeyAddBtn">Set up Face ID on this device</button>
+      <input id="passkeyLabel" type="text" maxlength="40" placeholder="Device label (e.g. MacBook Touch ID, iPhone Face ID)">
+      <input id="passkeyPassword" type="password" placeholder="Current password to authorize new passkey" autocomplete="current-password">
+      <button type="button" id="passkeyAddBtn">Register Face ID / Passkey on this device</button>
       <p class="muted" id="passkeyMsg" role="status"></p>
     </div>
   </div>
 </div>
 <script src="/vendor/webauthn.js" defer></script>
-<script src="/static/js/passkey.js?v=2" defer></script>
+<script src="/static/js/passkey.js" defer></script>
 
 <% if (user.isOwner && business) { %>
 <div class="card">
@@ -103,7 +124,7 @@
         <% if (s.sessionId === currentSessionId) { %>
           <span class="pill paid">Current session</span>
         <% } else { %>
-          <form method="post" action="/settings/sessions/<%= s.sessionId %>/revoke">
+          <form method="post" action="/settings/sessions/<%= s.sessionId %>/revoke" data-split-confirm="Revoke">
             <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
             <button class="danger btn-sm" type="submit">Revoke</button>
           </form>

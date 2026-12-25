@@ -297,11 +297,15 @@
   document.addEventListener("click", function (e) {
     var opener = e.target.closest("[data-open-dialog]");
     if (opener) {
-      document.getElementById(opener.getAttribute("data-open-dialog")).showModal();
+      var dlg = document.getElementById(opener.getAttribute("data-open-dialog"));
+      if (dlg && typeof dlg.showModal === "function") dlg.showModal();
       return;
     }
     var closer = e.target.closest("[data-close-dialog]");
-    if (closer) closer.closest("dialog").close();
+    if (closer) {
+      var closingDlg = closer.closest("dialog");
+      if (closingDlg && typeof closingDlg.close === "function") closingDlg.close();
+    }
   });
 
   document.addEventListener("change", function (e) {

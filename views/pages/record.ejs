@@ -1,28 +1,119 @@
 <div class="topbar">
-  <div class="page-title"><h2><%= record.name %></h2><div class="muted"><%= record.company %></div></div>
-  <a class="btn ghost" href="/<%= type %>">Back</a>
+  <div class="page-title">
+    <h2><%= record.name %></h2>
+    <div class="muted"><%= record.company %> &middot; <%= type === 'leads' ? 'Lead' : 'Customer' %> #<%= record.id %></div>
+  </div>
+  <div class="topbar-actions">
+    <div class="seg" data-tab-group="record">
+      <button type="button" class="on" data-tab-target="all">All</button>
+      <button type="button" data-tab-target="overview">Overview</button>
+      <button type="button" data-tab-target="comments">Comments (<%= comments.length %>)</button>
+      <button type="button" data-tab-target="docs">Documents (<%= documents.length %>)</button>
+    </div>
+    <a class="btn ghost" href="/<%= type %>">Back</a>
+  </div>
 </div>
-<div class="card">
-  <%- include("../partials/record_actions", { type, id: record.id, isSaved, phone: record.phone || "", label: record.name }) %>
+
+<div class="card" data-tab-panel-group="record" data-tab-panel="overview">
+  <div class="row" style="justify-content:space-between;align-items:flex-start;gap:16px">
+    <div>
+      <h3 style="margin-top:0">Record Actions &amp; Rating</h3>
+      <%- include("../partials/record_actions", { type, id: record.id, isSaved, phone: record.phone || "", label: record.name }) %>
+    </div>
+    <div>
+      <div class="muted" style="font-size:12px;margin-bottom:4px">Team Liquid Rating</div>
+      <div data-rating-key="<%= type === 'contacts' ? 'rating:' + record.id : 'rating:leads:' + record.id %>"></div>
+    </div>
+  </div>
 </div>
-<div class="card">
+
+<div class="card" data-tab-panel-group="record" data-tab-panel="comments">
   <h3>Comments (<%= comments.length %>)</h3>
   <% for (const c of comments) { %>
-    <div class="fu">
+    <div class="fu" data-reaction-key="comment:<%= c.id %>">
       <p style="margin:0 0 4px;white-space:pre-wrap"><%= c.text %></p>
-      <span class="muted"><%= c.author %> · <%= c.at.slice(0, 16).replace('T', ' ') %> UTC</span>
-      <% if (user.isOwner || c.authorId === user.id) { %>
-      <form method="post" action="/records/<%= type %>/<%= record.id %>/comments/<%= c.id %>/delete" class="inline-form">
-        <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
-        <button type="submit" class="danger btn-sm">Delete</button>
-      </form>
-      <% } %>
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <span class="muted"><%= c.author %> · <%= c.at.slice(0, 16).replace('T', ' ') %> UTC</span>
+        <% if (user.isOwner || c.authorId === user.id) { %>
+        <form method="post" action="/records/<%= type %>/<%= record.id %>/comments/<%= c.id %>/delete" class="inline-form" data-split-confirm="Delete">
+          <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+          <button type="submit" class="danger btn-sm">Delete</button>
+        </form>
+        <% } %>
+      </div>
     </div>
   <% } %>
   <% if (!comments.length) { %><p class="muted">No comments yet.</p><% } %>
-  <form method="post" action="/records/<%= type %>/<%= record.id %>/comments" class="stack">
+  <form method="post" action="/records/<%= type %>/<%= record.id %>/comments" class="stack" style="margin-top:14px">
     <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
     <textarea name="text" rows="3" maxlength="1000" placeholder="Write a comment" required></textarea>
     <button type="submit">Add comment</button>
   </form>
+</div>
+
+<div class="card" data-tab-panel-group="record" data-tab-panel="docs">
+  <div class="row" style="justify-content:space-between;margin-bottom:12px">
+    <h3 style="margin:0">Linked Documents (<%= documents.length %>)</h3>
+    <a class="btn ghost btn-sm" href="/documents?type=<%= type %>">Open Document Center</a>
+  </div>
+  <% if (documents.length) { %>
+    <div class="table-wrap" style="margin-bottom:16px">
+      <table>
+        <thead>
+          <tr><th>File</th><th>Category</th><th>Size</th><th>Uploaded By</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <% for (const d of documents) { %>
+          <tr>
+            <td>
+              <span class="doc-ext"><%= d.ext.replace('.', '').toUpperCase() %></span>
+              <b style="margin-left:8px"><%= d.originalName %></b>
+              <% if (d.notes) { %><div class="muted" style="font-size:12px"><%= d.notes %></div><% } %>
+            </td>
+            <td><span class="pill user"><%= d.category %></span></td>
+            <td class="muted"><%= d.sizeFormatted %></td>
+            <td><%= d.uploadedByName %></td>
+            <td>
+              <div class="actions-inline">
+                <button type="button" class="ghost btn-sm" data-doc-preview="<%= d.id %>">Preview</button>
+                <a class="btn ghost btn-sm" href="/documents/<%= d.id %>/download" data-live-download data-filename="<%= d.originalName %>">Download</a>
+                <% if (d.canDelete) { %>
+                <form method="post" action="/documents/<%= d.id %>/delete" class="inline-form" data-split-confirm="Delete">
+                  <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+                  <input type="hidden" name="returnTo" value="/records/<%= type %>/<%= record.id %>">
+                  <button type="submit" class="danger btn-sm">Delete</button>
+                </form>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="muted">No documents attached to this record yet.</p>
+  <% } %>
+
+  <% if (canUploadDoc) { %>
+  <form method="post" action="/documents/upload" class="stack" data-doc-upload-form data-custom-submit="true" style="margin-top:12px;padding-top:14px;border-top:1px solid var(--line)">
+    <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+    <input type="hidden" name="recordType" value="<%= type %>">
+    <input type="hidden" name="recordId" value="<%= record.id %>">
+    <input type="hidden" name="returnTo" value="/records/<%= type %>/<%= record.id %>">
+    <label class="doc-dropzone" data-doc-dropzone>
+      <input type="file" name="file" accept=".pdf,.docx,.png,.jpg,.jpeg,.webp,.gif,.txt,.csv">
+      <strong>Attach file to <%= record.name %></strong>
+      <span class="muted" data-doc-picked>PDF, DOCX, PNG, JPG, WEBP, GIF, TXT, CSV (max <%= maxBytesLabel %>)</span>
+    </label>
+    <div class="row">
+      <select name="category" style="flex:0 0 180px">
+        <% for (const cat of documentCategories) { %><option value="<%= cat %>"><%= cat %></option><% } %>
+      </select>
+      <input name="notes" maxlength="300" placeholder="Document notes (optional)">
+      <button type="submit" style="flex:0 0 auto">Upload document</button>
+    </div>
+    <div class="flash error" data-doc-error hidden></div>
+  </form>
+  <% } %>
 </div>

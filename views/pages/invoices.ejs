@@ -4,7 +4,7 @@
     <div class="muted"><%= user.isOwner ? 'Manage all business invoices and sales collections' : 'Invoices and sales records authorized for you' %></div>
   </div>
   <div class="row" style="flex:0 0 auto">
-    <% if (canAccess) { %><a class="btn ghost" href="/export/invoices.csv">Export CSV</a><% } %>
+    <% if (canAccess) { %><a class="btn ghost" href="/export/invoices.csv" data-live-download data-filename="invoices.csv">Export CSV</a><% } %>
     <% if (canCreate) { %><button type="button" data-open-dialog="dlg-inv">+ New invoice</button><% } %>
   </div>
 </div>

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check lib/config.js && node --check lib/mailer.js && node --check lib/httpSecurity.js && node --check lib/viewHelpers.js && node --check lib/security.js && node --check lib/dataStructures.js && node --check lib/models.js && node --check lib/services.js && node --check lib/tenancy.js && node --check lib/routes/auth.js && node --check lib/routes/accounts.js && node --check lib/routes/workspace.js && node --check lib/routes/support.js",
+    "build": "node --check server.js && node --check lib/activity.js && node --check lib/analytics.js && node --check lib/assistant.js && node --check lib/breaker.js && node --check lib/config.js && node --check lib/dataStructures.js && node --check lib/documents.js && node --check lib/errors.js && node --check lib/httpSecurity.js && node --check lib/identity.js && node --check lib/jobs.js && node --check lib/mailer.js && node --check lib/models.js && node --check lib/observability.js && node --check lib/otp.js && node --check lib/pagination.js && node --check lib/redis.js && node --check lib/repositories.js && node --check lib/searchCache.js && node --check lib/security.js && node --check lib/services.js && node --check lib/sessionStore.js && node --check lib/state.js && node --check lib/support.js && node --check lib/tenancy.js && node --check lib/tracing.js && node --check lib/viewHelpers.js && node --check lib/workspace.js && node --check lib/routes/accounts.js && node --check lib/routes/auth.js && node --check lib/routes/documents.js && node --check lib/routes/feedback.js && node --check lib/routes/records.js && node --check lib/routes/security.js && node --check lib/routes/site.js && node --check lib/routes/support.js && node --check lib/routes/workspace.js && node --check public/js/analytics.js && node --check public/js/app.js && node --check public/js/assistant.js && node --check public/js/downloads.js && node --check public/js/intro.js && node --check public/js/landing.js && node --check public/js/login.js && node --check public/js/passkey.js && node --check public/js/records.js && node --check public/js/ui.js",
     "lint": "node --check server.js",
     "test": "node --test"
   },
@@ -25,7 +25,6 @@
     "ejs": "^3.1.10",
     "express": "^4.21.2",
     "express-session": "^1.18.1",
-    "ioredis": "^6.2.0",
-    "pg": "^8.23.1"
+    "ioredis": "^6.2.0"
   }
 }

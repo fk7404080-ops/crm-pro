@@ -1,5 +1,3 @@
-> **Main app: Node** (`npm start`). Set `DATABASE_URL` and a fixed 32+ character `SECRET_KEY` to keep data. `python_app/` is the older Flask version; the notes below describe it.
-
 # CRM Pro
 
 A customer-relationship app for leads, a sales pipeline, contacts, notes, follow-ups, complaints and

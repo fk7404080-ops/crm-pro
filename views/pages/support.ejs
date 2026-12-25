@@ -24,7 +24,7 @@
       <p style="margin:8px 0;white-space:pre-wrap"><%= t.body %></p>
       <div class="muted">From <%= t.authorName %> · to <%= t.target === 'platform' ? 'Platform Owner' : 'Business Owner' %></div>
       <% if (t.reply) { %>
-      <div class="card" style="margin-top:10px;background:#f8fafc"><div class="muted">Reply from <%= t.repliedBy %></div><p style="margin:6px 0 0;white-space:pre-wrap"><%= t.reply %></p></div>
+      <div class="card" style="margin-top:10px;background:var(--card-subtle)"><div class="muted">Reply from <%= t.repliedBy %></div><p style="margin:6px 0 0;white-space:pre-wrap"><%= t.reply %></p></div>
       <% } %>
       <% if (user.isOwner && t.target === 'owner') { %>
       <form method="post" action="/support/<%= t.id %>/reply" class="stack" style="margin-top:10px">

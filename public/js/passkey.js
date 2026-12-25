@@ -1,36 +1,102 @@
 (function () {
+  "use strict";
   var lib = window.SimpleWebAuthnBrowser;
-  if (!lib || !lib.browserSupportsWebAuthn()) return;
   var msg = document.getElementById("passkeyMsg");
-  function post(url, body) {
+  var supportBadge = document.getElementById("biometricSupportBadge");
+  var supported = Boolean(lib && typeof lib.browserSupportsWebAuthn === "function" && lib.browserSupportsWebAuthn());
+
+  var inIframe = false;
+  try {
+    inIframe = window.self !== window.top;
+  } catch (e) {
+    inIframe = true;
+  }
+
+  if (supportBadge) {
+    supportBadge.textContent = supported ? "Passkey supported" : "Browser does not support WebAuthn";
+    supportBadge.className = "pill " + (supported ? "paid" : "overdue");
+    if (supported && typeof lib.platformAuthenticatorIsAvailable === "function") {
+      lib.platformAuthenticatorIsAvailable().then(function (ok) {
+        if (ok) supportBadge.textContent = "Face ID / Biometrics ready";
+      }).catch(function () {});
+    }
+  }
+
+  function post(url, body, extraHeaders) {
+    var headers = Object.assign(
+      {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "x-csrf-token": (document.querySelector('meta[name="csrf-token"]') || {}).content || "",
+      },
+      extraHeaders || {},
+    );
     return fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json", "x-csrf-token": document.querySelector('meta[name="csrf-token"]').content },
+      headers: headers,
       body: JSON.stringify(body || {}),
     }).then(function (r) {
-      return r.json().then(function (data) { if (!r.ok) throw new Error(data.error || "Request failed."); return data; });
+      return r.json().then(function (data) {
+        if (!r.ok) throw new Error(data.error || "Request failed.");
+        return data;
+      });
     });
   }
-  function fail(err) { msg.textContent = err.name === "NotAllowedError" ? "Face ID was cancelled." : err.message; }
+
+  function fail(err) {
+    if (!msg) return;
+    if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) {
+      msg.textContent = inIframe
+        ? "Face ID / Passkey prompts can be blocked inside an embedded preview frame. Open this app in a full browser tab, or use your password."
+        : "Biometric / passkey request was cancelled or not linked on this device yet. Use your password to sign in, then link Face ID in Settings.";
+      return;
+    }
+    msg.textContent = (err && err.message) || "Passkey request failed.";
+  }
 
   var login = document.getElementById("passkeyLoginBtn");
   if (login) {
-    try { login.hidden = false; if (!localStorage.getItem("faceid")) login.style.display = "none"; } catch (e) { login.hidden = false; }
-    login.addEventListener("click", function () {
-      post("/passkey/options")
-        .then(function (options) { return lib.startAuthentication({ optionsJSON: options }); })
-        .then(function (response) { return post("/passkey/login", response); })
-        .then(function (data) { window.location.href = data.redirect; })
-        .catch(fail);
-    });
+    if (supported) {
+      login.hidden = false;
+      login.addEventListener("click", function () {
+        var emailInput = document.getElementById("email");
+        var email = emailInput && emailInput.value ? emailInput.value.trim() : "";
+        if (msg) msg.textContent = "Waiting for Face ID / Touch ID / device passkey…";
+        post("/passkey/options", { email: email })
+          .then(function (options) { return lib.startAuthentication({ optionsJSON: options }); })
+          .then(function (response) { return post("/passkey/login", response); })
+          .then(function (data) { window.location.href = data.redirect; })
+          .catch(fail);
+      });
+    } else if (msg) {
+      msg.textContent = "Biometric passkeys are not available in this browser. Sign in with your password above.";
+    }
   }
+
   var add = document.getElementById("passkeyAddBtn");
   if (add) {
+    if (!supported) {
+      add.disabled = true;
+      if (msg) msg.textContent = "WebAuthn is not supported in this browser or context (requires HTTPS or localhost).";
+      return;
+    }
     add.addEventListener("click", function () {
-      post("/settings/passkeys/options", { password: document.getElementById("passkeyPassword").value })
+      var pwInput = document.getElementById("passkeyPassword");
+      var labelInput = document.getElementById("passkeyLabel");
+      var password = pwInput && pwInput.value ? pwInput.value : "";
+      if (!password) {
+        if (msg) msg.textContent = "Enter your account password above first to link Face ID / Passkey.";
+        if (pwInput) pwInput.focus();
+        return;
+      }
+      var label = labelInput && labelInput.value ? labelInput.value.trim() : "This device";
+      if (msg) msg.textContent = "Confirm your biometric / device prompt to register…";
+      post("/settings/passkeys/options", { password: password })
         .then(function (options) { return lib.startRegistration({ optionsJSON: options }); })
-        .then(function (response) { return post("/settings/passkeys/verify", response); })
-        .then(function () { try { localStorage.setItem("faceid", "1"); } catch (e) {} window.location.reload(); })
+        .then(function (response) {
+          return post("/settings/passkeys/verify", response, { "x-passkey-label": label });
+        })
+        .then(function () { window.location.reload(); })
         .catch(fail);
     });
   }

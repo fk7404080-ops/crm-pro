@@ -1,0 +1,122 @@
+<div class="topbar">
+  <div class="page-title">
+    <h2>Documents</h2>
+    <div class="muted">Upload, preview and download PDF, DOCX, images and workspace files (<%= pager.total %> accessible)</div>
+  </div>
+  <button type="button" data-open-dialog="dlg-doc-upload">+ Upload document</button>
+</div>
+
+<dialog id="dlg-doc-upload">
+  <h3>Upload document</h3>
+  <form method="post" action="/documents/upload" class="stack" data-doc-upload-form data-custom-submit="true">
+    <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+    <input type="hidden" name="returnTo" value="/documents">
+    <label class="doc-dropzone" data-doc-dropzone>
+      <input type="file" name="file" accept=".pdf,.docx,.png,.jpg,.jpeg,.webp,.gif,.txt,.csv">
+      <strong>Choose a file or drag it here</strong>
+      <span class="muted" data-doc-picked>PDF, DOCX, PNG, JPG, WEBP, GIF, TXT, CSV (max <%= maxBytesLabel %>)</span>
+    </label>
+    <div class="row">
+      <select name="recordType" data-doc-record-type>
+        <option value="general">General Workspace</option>
+        <% if (canUploadLead && leads.length) { %><option value="leads">Link to Lead</option><% } %>
+        <% if (canUploadContact && contacts.length) { %><option value="contacts">Link to Customer</option><% } %>
+      </select>
+      <select name="category">
+        <% for (const cat of categories) { %><option value="<%= cat %>"><%= cat %></option><% } %>
+      </select>
+    </div>
+    <% if (canUploadLead && leads.length) { %>
+    <div data-doc-target="leads" hidden>
+      <select name="leadRecordId">
+        <option value="">Select lead…</option>
+        <% for (const l of leads) { %><option value="<%= l.id %>"><%= l.name %> (<%= l.company %>)</option><% } %>
+      </select>
+    </div>
+    <% } %>
+    <% if (canUploadContact && contacts.length) { %>
+    <div data-doc-target="contacts" hidden>
+      <select name="contactRecordId">
+        <option value="">Select customer…</option>
+        <% for (const c of contacts) { %><option value="<%= c.id %>"><%= c.name %> (<%= c.company %>)</option><% } %>
+      </select>
+    </div>
+    <% } %>
+    <input name="notes" maxlength="300" placeholder="Optional description or notes">
+    <div class="flash error" data-doc-error hidden></div>
+    <div class="row">
+      <button type="button" class="ghost" data-close-dialog>Cancel</button>
+      <button type="submit">Upload document</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="card">
+  <div class="row" style="justify-content:space-between;align-items:center;gap:14px">
+    <div class="seg" role="tablist" aria-label="Document category filter">
+      <a href="/documents" class="seg-tab <%= activeType === 'all' ? 'on' : '' %>">All files</a>
+      <a href="/documents?type=leads" class="seg-tab <%= activeType === 'leads' ? 'on' : '' %>">Leads</a>
+      <a href="/documents?type=contacts" class="seg-tab <%= activeType === 'contacts' ? 'on' : '' %>">Customers</a>
+      <a href="/documents?type=general" class="seg-tab <%= activeType === 'general' ? 'on' : '' %>">General</a>
+    </div>
+    <form method="get" action="/documents" class="row" style="flex:1;max-width:360px" data-live-search="documents">
+      <% if (activeType !== 'all') { %><input type="hidden" name="type" value="<%= activeType %>"><% } %>
+      <input name="q" value="<%= q %>" placeholder="Search filename, category, uploader…">
+      <button type="submit" class="ghost">Search</button>
+    </form>
+  </div>
+</div>
+
+<div class="card" style="overflow-x:auto" data-results="documents">
+  <table>
+    <thead>
+      <tr><th>Document</th><th>Category</th><th>Linked To</th><th>Uploaded By</th><th>Size</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      <% if (documents.length) { %>
+        <% for (const d of documents) { %>
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="doc-ext"><%= d.ext.replace('.', '').toUpperCase() %></span>
+              <div>
+                <b><%= d.originalName %></b>
+                <% if (d.notes) { %><div class="muted" style="font-size:12px"><%= d.notes %></div><% } %>
+              </div>
+            </div>
+          </td>
+          <td><span class="pill user"><%= d.category %></span></td>
+          <td>
+            <% if (d.linkedUrl) { %>
+              <a href="<%= d.linkedUrl %>" style="font-weight:600"><%= d.linkedLabel %></a>
+            <% } else { %>
+              <span class="muted"><%= d.linkedLabel %></span>
+            <% } %>
+          </td>
+          <td>
+            <span><%= d.uploadedByName %></span>
+            <div class="muted" style="font-size:11.5px"><%= d.createdAt.slice(0, 10) %></div>
+          </td>
+          <td class="muted"><%= d.sizeFormatted %></td>
+          <td>
+            <div class="actions-inline">
+              <button type="button" class="ghost btn-sm" data-doc-preview="<%= d.id %>">Preview</button>
+              <a class="btn ghost btn-sm" href="/documents/<%= d.id %>/download" data-live-download data-filename="<%= d.originalName %>">Download</a>
+              <% if (d.canDelete) { %>
+              <form method="post" action="/documents/<%= d.id %>/delete" class="inline-form" data-split-confirm="Delete">
+                <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+                <input type="hidden" name="returnTo" value="/documents">
+                <button type="submit" class="danger btn-sm">Delete</button>
+              </form>
+              <% } %>
+            </div>
+          </td>
+        </tr>
+        <% } %>
+      <% } else { %>
+        <tr><td colspan="6" class="muted">No documents yet. Upload a PDF, DOCX, image or text file above.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+  <%- include("../partials/pager", { pager }) %>
+</div>

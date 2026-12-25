@@ -2687,6 +2687,4 @@ dialog h3 {
 .fx-split { display: inline-flex; gap: 6px; animation: fx-split .35s cubic-bezier(.3,1.6,.5,1); }
 @keyframes fx-split { from { transform: scaleX(.4); opacity: 0; } }
 
-/* smooth page transitions */
-@view-transition { navigation: auto; }
 img { max-width: 100%; }

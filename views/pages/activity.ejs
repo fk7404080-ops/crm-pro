@@ -3,27 +3,37 @@
     <h2>Audit &amp; Activity Logs</h2>
     <div class="muted"><%= user.isOwner ? 'Business audit trail, employee activity and login history' : 'Your personal activity and sign-in history' %></div>
   </div>
+  <div class="seg" data-tab-group="activity">
+    <button type="button" class="on" data-tab-target="all">All</button>
+    <button type="button" data-tab-target="audit">Audit (<%= auditEntries.length %>)</button>
+    <button type="button" data-tab-target="logins">Logins (<%= loginEntries.length %>)</button>
+    <% if (user.isOwner && lines.length) { %><button type="button" data-tab-target="feed">Live Feed</button><% } %>
+  </div>
 </div>
 
 <div class="grid2">
-  <div class="card" style="overflow-x:auto">
+  <div class="card" style="overflow-x:auto" data-tab-panel-group="activity" data-tab-panel="audit">
     <h3>Audit Trail</h3>
     <table>
-      <tr><th>Time</th><th>Actor</th><th>Action</th><th>Details</th></tr>
+      <tr><th>Time</th><th>Actor</th><th>Action</th><th>Details &amp; Reactions</th></tr>
       <% if (auditEntries.length) { %>
         <% for (const a of auditEntries) { %>
         <tr>
           <td style="white-space:nowrap;font-size:12px" class="muted"><%= a.time %></td>
           <td><b><%= a.actorName %></b><div class="muted" style="font-size:11px"><%= a.actorRole %></div></td>
           <td><span class="pill user"><%= a.action %></span></td>
-          <td><%= a.details %></td>
+          <td>
+            <div data-reaction-key="activity:<%= a.id %>">
+              <div><%= a.details %></div>
+            </div>
+          </td>
         </tr>
         <% } %>
       <% } else { %><tr><td colspan="4" class="muted">No audit entries yet.</td></tr><% } %>
     </table>
   </div>
 
-  <div class="card" style="overflow-x:auto">
+  <div class="card" style="overflow-x:auto" data-tab-panel-group="activity" data-tab-panel="logins">
     <h3>Login History</h3>
     <table>
       <tr><th>Time</th><th>Email</th><th>Status</th><th>IP</th></tr>
@@ -42,7 +52,7 @@
 </div>
 
 <% if (user.isOwner && lines.length) { %>
-<div class="card">
+<div class="card" data-tab-panel-group="activity" data-tab-panel="feed">
   <h3>Live Activity Feed (Linked List)</h3>
   <ul style="padding-left:18px;line-height:1.9">
     <% for (const line of lines) { %><li><%= line %></li><% } %>

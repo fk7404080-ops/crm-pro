@@ -8,9 +8,6 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: python_app
     strategy:
       matrix:
         python-version: ["3.10", "3.12"]
@@ -20,7 +17,6 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-          cache-dependency-path: python_app/requirements*.txt
       - run: pip install -r requirements-dev.txt
       - name: Lint
         run: ruff check .

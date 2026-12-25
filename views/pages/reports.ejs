@@ -3,16 +3,25 @@
     <h2>Business Reports</h2>
     <div class="muted">Pipeline metrics &amp; employee-wise performance as of <%= today %></div>
   </div>
+  <div class="topbar-actions">
+    <div class="seg" data-tab-group="reports">
+      <button type="button" class="on" data-tab-target="all">All</button>
+      <button type="button" data-tab-target="summary">KPI Summary</button>
+      <button type="button" data-tab-target="team">Team Table</button>
+      <button type="button" data-tab-target="exports">Exports</button>
+    </div>
+    <a class="btn ghost" href="/export/reports.csv" data-live-download data-filename="crm-report-<%= today %>.csv">Download Report CSV</a>
+  </div>
 </div>
 
-<div class="stats">
+<div class="stats" data-tab-panel-group="reports" data-tab-panel="summary">
   <div class="card stat"><div class="label">Total pipeline value</div><div class="value">$<%= formatMoney(stats.pipeline) %></div><div class="muted"><%= stats.total %> active leads</div></div>
   <div class="card stat"><div class="label">Closed-won revenue</div><div class="value" style="color:#16a34a">$<%= formatMoney(stats.won) %></div><div class="muted"><%= stats.winRate %>% win rate</div></div>
   <div class="card stat"><div class="label">Invoices collected</div><div class="value">$<%= formatMoney(stats.invoices.paid) %></div><div class="muted"><%= stats.invoices.count %> invoices</div></div>
   <div class="card stat"><div class="label">Pipeline health</div><div class="value"><%= stats.health %>%</div><div class="muted"><%= stats.healthLabel %></div></div>
 </div>
 
-<div class="card" style="overflow-x:auto">
+<div class="card" style="overflow-x:auto" data-tab-panel-group="reports" data-tab-panel="team">
   <h3>Employee-wise Performance</h3>
   <table>
     <thead>
@@ -42,4 +51,20 @@
       <% } %>
     </tbody>
   </table>
+</div>
+
+<div class="card" data-tab-panel-group="reports" data-tab-panel="exports">
+  <h3>CRM Report &amp; Data Exports</h3>
+  <p class="muted" style="margin-top:0">Downloads stream with real-time progress tracking directly to your browser.</p>
+  <div class="row" style="flex-wrap:wrap">
+    <a class="btn" href="/export/reports.csv" data-live-download data-filename="crm-report-<%= today %>.csv">Performance Report CSV</a>
+    <a class="btn ghost" href="/export/leads.csv" data-live-download data-filename="leads.csv">Leads Export CSV</a>
+    <% if (user.isOwner || user.hasPermission('canViewSales') || user.hasPermission('canCreateInvoices')) { %>
+      <a class="btn ghost" href="/export/invoices.csv" data-live-download data-filename="invoices.csv">Invoices Export CSV</a>
+    <% } %>
+    <% if (user.isOwner) { %>
+      <a class="btn ghost" href="/export/complaints.csv" data-live-download data-filename="complaints.csv">Complaints Export CSV</a>
+      <a class="btn ghost" href="/export/users.csv" data-live-download data-filename="team.csv">Team Directory CSV</a>
+    <% } %>
+  </div>
 </div>

@@ -1,28 +1,49 @@
 <% const T = { privacy: ["Privacy policy", "What data CRM Pro collects, why, and the services that process it."], contact: ["Contact us", "Send the CRM Pro team a question about your workspace."], thanks: ["Thank you", "Your message to CRM Pro was sent."] }[page]; %>
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(function(){try{var t=localStorage.getItem("crmpro-theme")==="dark"?"dark":"light";var r=document.documentElement;r.setAttribute("data-theme",t);r.style.colorScheme=t;r.classList.add("theme-preload");}catch(e){var r=document.documentElement;r.setAttribute("data-theme","light");r.style.colorScheme="light";r.classList.add("theme-preload");}})();</script>
 <title><%= T[0] %> · CRM Pro</title><meta name="description" content="<%= T[1] %>">
 <%- include("partials/meta", { title: T[0], description: T[1] }) %>
-<link rel="stylesheet" href="/static/style.css"></head><body>
-<main style="max-width:680px;margin:40px auto;padding:0 16px">
-<h1><%= T[0] %></h1>
-<% if (page === "privacy") { %>
-<p><b>What we store:</b> your name, email, a hashed password, and the business records your team enters.</p>
-<p><b>Cookies and browser storage:</b> a sign-in cookie (crmpro.sid) and your theme choice.</p>
-<p><b>Analytics:</b> if you accept, Google Analytics records pages visited and device information. You can decline.</p>
-<p><b>Other services:</b> Render hosts the site. Cloudflare Turnstile checks the contact form for spam. Resend delivers contact messages. Google handles Google sign-in. Questions to the AI assistant may be sent to our AI provider. A chat widget from Botpress processes chats where it is enabled.</p>
-<p><b>Your requests:</b> to see or delete your data, <a href="/contact">contact us</a>.</p>
-<% } else if (page === "contact") { %>
-<% if (error) { %><p role="alert"><%= error %></p><% } %>
-<% if (!canSend) { %><p>The contact form is not set up yet.</p><% } else { %>
-<form method="post" action="/contact" class="stack">
-<input type="hidden" name="csrf_token" value="<%= csrfToken %>">
-<label>Name <input name="name" required maxlength="100"></label>
-<label>Email <input name="email" type="email" required></label>
-<label>Message <textarea name="message" rows="5" required maxlength="4000"></textarea></label>
-<input name="website" tabindex="-1" autocomplete="off" hidden>
-<% if (siteKey) { %><div class="cf-turnstile" data-sitekey="<%= siteKey %>"></div><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><% } %>
-<button type="submit">Send message</button>
-</form><% } %>
-<% } else { %><p>Your message was sent. We will reply to the email you gave.</p><% } %>
-<p><a href="/">Home</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a></p>
-</main></body></html>
+<link rel="icon" type="image/webp" href="/static/logo-mark.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/style.css">
+</head><body>
+<main style="max-width:720px;margin:32px auto;padding:0 18px 40px">
+  <div class="topbar" style="margin-bottom:18px">
+    <a href="/" class="brand" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:700">
+      <img src="/static/logo-mark.webp" alt="" style="width:28px;height:28px;border-radius:7px">
+      <span>CRM Pro</span>
+    </a>
+    <div class="row" style="gap:8px;align-items:center">
+      <a class="btn ghost btn-sm" href="/">Home</a>
+      <button type="button" class="btn ghost btn-sm" data-theme-toggle aria-label="Toggle theme" title="Toggle theme">Theme</button>
+    </div>
+  </div>
+  <div class="card">
+    <h1 style="margin-top:0"><%= T[0] %></h1>
+    <% if (page === "privacy") { %>
+    <p><b>What we store:</b> your name, email, a hashed password, and the business records your team enters.</p>
+    <p><b>Cookies and browser storage:</b> a sign-in cookie (crmpro.sid) and your theme choice.</p>
+    <p><b>Analytics:</b> if you accept, Google Analytics records pages visited and device information. You can decline.</p>
+    <p><b>Other services:</b> Render hosts the site. Cloudflare Turnstile checks the contact form for spam. Resend delivers contact messages. Google handles Google sign-in. Questions to the AI assistant may be sent to our AI provider. A chat widget from Botpress processes chats where it is enabled.</p>
+    <p style="margin-bottom:0"><b>Your requests:</b> to see or delete your data, <a href="/contact">contact us</a>.</p>
+    <% } else if (page === "contact") { %>
+    <% if (error) { %><div class="flash error" role="alert"><%= error %></div><% } %>
+    <% if (!canSend) { %><p class="muted" style="margin-bottom:0">The contact form is not set up yet.</p><% } else { %>
+    <form method="post" action="/contact" class="stack">
+      <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+      <label class="stack" style="gap:6px"><span>Name</span><input name="name" required maxlength="100" autocomplete="name"></label>
+      <label class="stack" style="gap:6px"><span>Email</span><input name="email" type="email" required autocomplete="email"></label>
+      <label class="stack" style="gap:6px"><span>Message</span><textarea name="message" rows="5" required maxlength="4000"></textarea></label>
+      <input name="website" tabindex="-1" autocomplete="off" hidden>
+      <% if (siteKey) { %><div class="cf-turnstile" data-sitekey="<%= siteKey %>"></div><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><% } %>
+      <div class="row"><button type="submit">Send message</button></div>
+    </form><% } %>
+    <% } else { %><p style="margin-bottom:0">Your message was sent. We will reply to the email you gave.</p><% } %>
+  </div>
+  <p class="muted" style="margin-top:16px;text-align:center"><a href="/">Home</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a></p>
+</main>
+<script src="/static/js/app.js" defer></script>
+</body></html>

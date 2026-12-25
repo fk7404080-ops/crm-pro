@@ -1,5 +1,7 @@
 (function () {
-  var id = document.querySelector('meta[name="ga-id"]').content, choice = null;
+  var meta = document.querySelector('meta[name="ga-id"]');
+  if (!meta || !meta.content) return;
+  var id = meta.content, choice = null;
   try { choice = localStorage.getItem("crmpro-analytics"); } catch (_e) {}
   function load() {
     window.dataLayer = window.dataLayer || [];

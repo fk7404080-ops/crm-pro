@@ -6,7 +6,6 @@ import session from "express-session";
 import { redis, redisUrl } from "./lib/redis.js";
 import { RedisSessionStore } from "./lib/sessionStore.js";
 import { StateStore } from "./lib/state.js";
-import { PgStateStore } from "./lib/pgState.js";
 import { startJobs } from "./lib/jobs.js";
 import { startTracing, traceRequests } from "./lib/tracing.js";
 import securityRouter from "./lib/routes/security.js";
@@ -18,6 +17,7 @@ import { applyHeaders, buildPolicy, checkCsrf, ensureCsrfToken } from "./lib/htt
 import { GoogleIdentityProvider } from "./lib/identity.js";
 import accountsRouter from "./lib/routes/accounts.js";
 import authRouter from "./lib/routes/auth.js";
+import documentsRouter from "./lib/routes/documents.js";
 import feedbackRouter from "./lib/routes/feedback.js";
 import siteRouter, { siteUrl, testimonials } from "./lib/routes/site.js";
 import supportRouter from "./lib/routes/support.js";
@@ -28,9 +28,6 @@ import { renderError } from "./lib/viewHelpers.js";
 
 if (redisUrl() && (process.env.SECRET_KEY || "").length < 32) {
   throw new Error("SECRET_KEY (32+ characters) is required with REDIS_URL: saved data is encrypted with it.");
-}
-if (process.env.DATABASE_URL && (process.env.SECRET_KEY || "").length < 32) {
-  throw new Error("SECRET_KEY (32+ characters) is required with DATABASE_URL: saved data is encrypted with it.");
 }
 const settings = Settings.fromEnv();
 const tracing = await startTracing();
@@ -54,10 +51,7 @@ if (settings.seedDemoUsers) {
 registry.createBackup("System Boot");
 
 const redisClient = redis();
-const stateStore = settings.databaseUrl
-  ? new PgStateStore(settings.databaseUrl, registry, settings.secretKey)
-  : redisClient ? new StateStore(redisClient, registry, settings.secretKey) : null;
-if (!stateStore) console.warn("No DATABASE_URL or REDIS_URL: all data is lost on restart.");
+const stateStore = redisClient ? new StateStore(redisClient, registry, settings.secretKey) : null;
 if (stateStore) {
   await stateStore.boot();
   const owner = registry.platformOwner;
@@ -103,8 +97,17 @@ app.locals.stateStore = stateStore;
 
 app.use(requestLogger);
 app.use(traceRequests);
-// API routes are skipped so streamed assistant replies are not buffered.
-app.use(compression({ filter: (req, res) => !req.path.startsWith("/api/") && compression.filter(req, res) }));
+// API routes and live downloads skip compression so SSE streams and Content-Length headers stay exact.
+app.use(
+  compression({
+    filter: (req, res) =>
+      !req.path.startsWith("/api/") &&
+      !req.path.startsWith("/export/") &&
+      !req.path.endsWith("/download") &&
+      !req.path.endsWith(".mp4") &&
+      compression.filter(req, res),
+  }),
+);
 app.get("/healthz", async (_req, res) => {
   try {
     await redisClient?.ping();
@@ -114,11 +117,25 @@ app.get("/healthz", async (_req, res) => {
   }
 });
 app.use(express.urlencoded({ extended: false, limit: "128kb" }));
-app.use(express.json({ limit: "128kb" }));
+app.use((req, res, next) =>
+  req.path === "/documents/upload"
+    ? express.json({ limit: "4mb" })(req, res, next)
+    : express.json({ limit: "128kb" })(req, res, next),
+);
 for (const [url, file] of [["/vendor/webauthn.js", "@simplewebauthn/browser/dist/bundle/index.umd.min.js"]]) {
   app.get(url, (_req, res) => res.sendFile(path.resolve(process.cwd(), "node_modules", file), { maxAge: "1d" }));
 }
-app.use("/static", express.static(path.resolve(process.cwd(), "public"), { maxAge: "1h" }));
+app.use(
+  "/static",
+  express.static(path.resolve(process.cwd(), "public"), {
+    maxAge: "1h",
+    setHeaders(res, filePath) {
+      if (/\.(?:js|css)$/i.test(filePath)) {
+        res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
+      }
+    },
+  }),
+);
 app.use((req, res, next) => {
   if (globalLimiter.allow(req.ip)) return next();
   res.setHeader("Retry-After", "5");
@@ -176,6 +193,7 @@ app.use(siteRouter);
 
 app.use(authRouter);
 app.use(securityRouter);
+app.use(documentsRouter);
 app.use(recordsRouter);
 app.use(accountsRouter);
 app.use(workspaceRouter);
