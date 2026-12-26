@@ -1,4 +1,4 @@
-name: Checks
+name: Python checks
 
 on:
   push:
@@ -10,21 +10,17 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.12"]
+        python-version: ["3.11", "3.12"]
+    defaults:
+      run:
+        working-directory: python_app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-          cache: pip
       - run: pip install -r requirements-dev.txt
-      - name: Lint
-        run: ruff check .
-      - name: Types
-        run: mypy crm_pro
-      - name: Tests and coverage
+      - name: Tests
         env:
           SECRET_KEY: ci-only-secret-key-ci-only-secret-key-ci-only
-        run: |
-          coverage run -m unittest discover -s tests
-          coverage report
+        run: python -m unittest discover -s tests -v

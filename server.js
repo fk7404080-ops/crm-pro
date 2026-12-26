@@ -6,6 +6,7 @@ import session from "express-session";
 import { redis, redisUrl } from "./lib/redis.js";
 import { RedisSessionStore } from "./lib/sessionStore.js";
 import { StateStore } from "./lib/state.js";
+import { PgStateStore } from "./lib/pgState.js";
 import { startJobs } from "./lib/jobs.js";
 import { startTracing, traceRequests } from "./lib/tracing.js";
 import securityRouter from "./lib/routes/security.js";
@@ -26,8 +27,9 @@ import { LoginThrottle, TokenBucket } from "./lib/security.js";
 import { TenantRegistry } from "./lib/tenancy.js";
 import { renderError } from "./lib/viewHelpers.js";
 
-if (redisUrl() && (process.env.SECRET_KEY || "").length < 32) {
-  throw new Error("SECRET_KEY (32+ characters) is required with REDIS_URL: saved data is encrypted with it.");
+const persistent = redisUrl() || (process.env.DATABASE_URL || "").trim();
+if (persistent && (process.env.SECRET_KEY || "").length < 32) {
+  throw new Error("SECRET_KEY (32+ characters) is required with DATABASE_URL or REDIS_URL: saved data is encrypted with it.");
 }
 const settings = Settings.fromEnv();
 const tracing = await startTracing();
@@ -51,7 +53,10 @@ if (settings.seedDemoUsers) {
 registry.createBackup("System Boot");
 
 const redisClient = redis();
-const stateStore = redisClient ? new StateStore(redisClient, registry, settings.secretKey) : null;
+// Postgres holds the data when configured; otherwise Redis does. Redis still holds sessions and jobs.
+let stateStore = null;
+if (settings.databaseUrl) stateStore = new PgStateStore(settings.databaseUrl, registry, settings.secretKey);
+else if (redisClient) stateStore = new StateStore(redisClient, registry, settings.secretKey);
 if (stateStore) {
   await stateStore.boot();
   const owner = registry.platformOwner;
@@ -111,6 +116,7 @@ app.use(
 app.get("/healthz", async (_req, res) => {
   try {
     await redisClient?.ping();
+    await stateStore?.pool?.query("SELECT 1");
     res.json({ ok: true, commit: process.env.RENDER_GIT_COMMIT || "" });
   } catch {
     res.status(503).json({ ok: false });
@@ -181,13 +187,13 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(checkCsrf);
 app.use((_req, res, next) => {
   res.locals.siteUrl = siteUrl();
   res.locals.gaId = (process.env.GA_MEASUREMENT_ID || "").trim();
   res.locals.testimonials = testimonials;
   next();
 });
+app.use(checkCsrf);
 if (stateStore) app.use(stateStore.middleware());
 app.use(siteRouter);
 
