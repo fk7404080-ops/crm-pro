@@ -13,6 +13,7 @@ h1,h2{letter-spacing:-.035em;line-height:1.05;font-weight:600}a{text-decoration:
 .intro{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;z-index:999;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 20%,#e4f6ff 0%,#cff1fa 60%,#e7f7ff 100%);transition:opacity .45s ease;overflow:hidden}
 .intro[hidden]{display:none !important}
 .intro-video{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;display:block;background:transparent}
+@media (orientation:portrait){.intro-video{object-fit:contain}}
 
 .intro-bar{position:fixed;left:0;right:0;bottom:0;height:3px;background:rgba(3,105,161,.15);z-index:1001;pointer-events:none}
 .intro-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0284c7,#06b6d4);transition:width .12s linear}
