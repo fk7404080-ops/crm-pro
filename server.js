@@ -137,7 +137,11 @@ app.use(
     maxAge: "1h",
     setHeaders(res, filePath) {
       if (/\.(?:js|css)$/i.test(filePath)) {
+        // Scripts and styles change with deploys: always revalidate.
         res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
+      } else if (/\.(?:webp|png|jpe?g|mp4|woff2?)$/i.test(filePath)) {
+        // Images, video and fonts rarely change: cache them for a week.
+        res.setHeader("Cache-Control", "public, max-age=604800");
       }
     },
   }),

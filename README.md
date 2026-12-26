@@ -1,8 +1,7 @@
 # CRM Pro
 
 A multi-business CRM for leads, a sales pipeline, contacts, notes, follow-ups, invoices, documents,
-complaints and surveys. Built with Node.js, Express and EJS. The earlier Flask version is in
-[`python_app/`](python_app/README.md).
+complaints and surveys. Built with Node.js, Express and EJS.
 
 ## Run on your computer
 

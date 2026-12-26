@@ -1,2 +1,0 @@
-window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
-gtag('js',new Date());gtag('config',document.querySelector('script[data-id]').dataset.id);

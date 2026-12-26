@@ -12,8 +12,8 @@
 h1,h2{letter-spacing:-.035em;line-height:1.05;font-weight:600}a{text-decoration:none;color:inherit}
 .intro{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;z-index:999;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 20%,#e4f6ff 0%,#cff1fa 60%,#e7f7ff 100%);transition:opacity .45s ease;overflow:hidden}
 .intro[hidden]{display:none !important}
-.intro-video{width:100%;height:100%;max-width:100vw;max-height:100dvh;object-fit:contain;display:block;background:transparent}
-@media (orientation:portrait){.intro-video{width:100%;height:auto;max-height:100dvh;aspect-ratio:16/9}}
+.intro-video{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;display:block;background:transparent}
+
 .intro-bar{position:fixed;left:0;right:0;bottom:0;height:3px;background:rgba(3,105,161,.15);z-index:1001;pointer-events:none}
 .intro-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0284c7,#06b6d4);transition:width .12s linear}
 .logo{background:#fff;border-radius:24%;object-fit:contain;padding:8%}
@@ -46,7 +46,7 @@ footer a:hover{color:#fff}
 </style><noscript><style>#intro{display:none!important}</style></noscript></head><body>
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="CRM Pro intro">
   <video class="intro-video" autoplay playsinline webkit-playsinline x5-playsinline preload="auto" disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback">
-    <source src="/static/assets/aistudio/crm_pro_intro_premium_2aa90aa3.mp4" type="video/mp4">
+    <source src="/static/intro.mp4" type="video/mp4">
   </video>
   <div class="intro-bar" aria-hidden="true"><i id="intro-progress"></i></div>
 </div>
