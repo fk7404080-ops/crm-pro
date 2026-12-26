@@ -26,6 +26,7 @@ See `.env.example` for the full list. Set them as environment variables.
 | `DATABASE_URL` | PostgreSQL. Saves the data and backups. |
 | `REDIS_URL` | Sessions and the job queue. Also saves the data when `DATABASE_URL` is not set. |
 | `PLATFORM_OPERATOR_EMAIL` | Sign-in email of the platform operator. |
+| `SITE_URL` | Public HTTPS address. Passkeys are tied to it; set it if you use a custom domain. |
 
 With neither `DATABASE_URL` nor `REDIS_URL`, everything is lost on restart. Data saved in Redis is
 not copied to PostgreSQL when you add `DATABASE_URL`.

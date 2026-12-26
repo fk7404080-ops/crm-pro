@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head>
+<% const theme = user && user.theme === "dark" ? "dark" : "light"; %>
+<html lang="en" class="theme-preload" data-theme="<%= theme %>" style="color-scheme:<%= theme %>"<% if (user) { %> data-theme-scope="app"<% } %>><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script>(function(){try{var t=localStorage.getItem("crmpro-theme")==="dark"?"dark":"light";var r=document.documentElement;r.setAttribute("data-theme",t);r.style.colorScheme=t;r.classList.add("theme-preload");}catch(e){var r=document.documentElement;r.setAttribute("data-theme","light");r.style.colorScheme="light";r.classList.add("theme-preload");}})();</script>
 <% const pageName = (activePath || "").split("/")[1] || ""; const pageTitle = pageName ? pageName.charAt(0).toUpperCase() + pageName.slice(1) : "Workspace"; %>
 <title><%= pageTitle %> · CRM Pro</title>
 <meta name="description" content="<%= pageTitle %> in your CRM Pro workspace.">

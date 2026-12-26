@@ -1,0 +1,14 @@
+<div class="card" style="max-width:520px;margin:24px auto">
+  <h2 style="margin-top:0">Set up Face ID / Biometric Login</h2>
+  <p class="muted">Next time you can sign in with Face ID, Touch ID, Windows Hello or a passkey, if your device supports it. Your face or fingerprint never leaves your device. This is optional.</p>
+  <span class="pill" id="biometricSupportBadge">Checking device…</span>
+  <div class="stack" style="margin-top:12px">
+    <input id="passkeyLabel" type="text" maxlength="40" placeholder="Device name (e.g. My iPhone)">
+    <input id="passkeyPassword" type="password" placeholder="Confirm your password" autocomplete="current-password">
+    <button type="button" id="passkeyAddBtn" data-done="/settings#face-id">Set Up Now</button>
+    <a class="btn ghost" href="<%= user.isPlatformOwner ? '/platform' : '/dashboard' %>">Skip for Now</a>
+    <p class="muted" id="passkeyMsg" role="status"></p>
+  </div>
+</div>
+<script src="/vendor/webauthn.js" defer></script>
+<script src="/static/js/passkey.js" defer></script>

@@ -54,12 +54,12 @@
   </div>
   <div class="card" id="face-id">
     <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
-      <h3 style="margin:0">Face ID Unlock &amp; Passkeys</h3>
+      <h3 style="margin:0">Security &amp; Login → Face ID / Passkeys</h3>
       <span class="pill" id="biometricSupportBadge">Checking device…</span>
     </div>
     <p class="muted" style="margin-top:0;font-size:12px">
-      Uses device WebAuthn/Passkey cryptography. Raw biometric data never leaves your device.
-      <strong><%= (user.passkeys || []).length ? `${user.passkeys.length} device(s) linked` : 'No device linked yet — register below after signing in.' %></strong>
+      Face ID Unlock uses device WebAuthn/Passkey cryptography. Raw biometric data never leaves your device.
+      <strong><%= (user.passkeys || []).length ? `${user.passkeys.length} device(s) linked` : 'Not configured. No device linked yet.' %></strong>
     </p>
 
     <form method="post" action="/settings/passkeys/toggle" class="row switch-row" style="justify-content:space-between;margin-bottom:14px" <%= user.faceIdEnabled !== false ? 'data-split-confirm="Disable"' : '' %>>
@@ -77,6 +77,7 @@
     <% for (const k of (user.passkeys || [])) { %>
       <form method="post" action="/settings/passkeys/delete" class="row" style="margin-bottom:8px" data-split-confirm="Remove">
         <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+        <input name="password" type="password" placeholder="Password to remove" autocomplete="current-password" required>
         <input type="hidden" name="id" value="<%= k.id %>">
         <span><b><%= k.label || 'Passkey' %></b> <span class="muted" style="font-size:12px">· added <%= k.createdAt.slice(0, 10) %></span></span>
         <button type="submit" class="danger btn-sm">Remove</button>
@@ -85,7 +86,7 @@
     <div class="stack" id="passkeyAdd">
       <input id="passkeyLabel" type="text" maxlength="40" placeholder="Device label (e.g. MacBook Touch ID, iPhone Face ID)">
       <input id="passkeyPassword" type="password" placeholder="Current password to authorize new passkey" autocomplete="current-password">
-      <button type="button" id="passkeyAddBtn">Register Face ID / Passkey on this device</button>
+      <button type="button" id="passkeyAddBtn">Enable Face ID / Biometric Login</button>
       <p class="muted" id="passkeyMsg" role="status"></p>
     </div>
   </div>

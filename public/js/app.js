@@ -6,7 +6,10 @@
     return meta ? meta.getAttribute("content") : "";
   }
 
-  var THEME_KEY = "crmpro-theme";
+  // Signed-in pages get their theme from the account (rendered by the server).
+  // Only the public pages with their own toggle use browser storage, under a separate key.
+  var THEME_KEY = "crmpro-public-theme";
+  var inApp = document.documentElement.getAttribute("data-theme-scope") === "app";
   var themeAnimTimer = null;
   function applyTheme(theme, animate) {
     var mode = theme === "dark" ? "dark" : "light";
@@ -22,16 +25,25 @@
     }
     root.setAttribute("data-theme", mode);
     root.style.colorScheme = mode;
-    try { localStorage.setItem(THEME_KEY, mode); } catch (_err) {}
     document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
       var nextLabel = mode === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
       btn.setAttribute("aria-label", nextLabel);
       btn.setAttribute("title", nextLabel);
     });
   }
-  var savedTheme = "light";
-  try { savedTheme = localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light"; } catch (_err) {}
-  applyTheme(savedTheme, false);
+  function saveTheme(mode) {
+    if (!inApp) {
+      try { localStorage.setItem(THEME_KEY, mode); } catch (_err) {}
+      return;
+    }
+    fetch("/settings/theme", {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json", Accept: "application/json", "x-csrf-token": csrfToken() },
+      body: JSON.stringify({ theme: mode }),
+    }).catch(function () {});
+  }
+  applyTheme(document.documentElement.getAttribute("data-theme"), false);
   window.requestAnimationFrame(function () {
     window.requestAnimationFrame(function () {
       document.documentElement.classList.remove("theme-preload");
@@ -41,7 +53,9 @@
     var toggle = e.target.closest("[data-theme-toggle]");
     if (!toggle) return;
     var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-    applyTheme(cur === "dark" ? "light" : "dark", true);
+    var next = cur === "dark" ? "light" : "dark";
+    applyTheme(next, true);
+    saveTheme(next);
   });
 
   var rail = document.getElementById("mainRail");

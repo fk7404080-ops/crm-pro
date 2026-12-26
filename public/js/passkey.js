@@ -45,10 +45,16 @@
 
   function fail(err) {
     if (!msg) return;
+    if (err && err.name === "InvalidStateError") {
+      msg.textContent = "This device already has a passkey for your account.";
+      return;
+    }
     if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) {
       msg.textContent = inIframe
         ? "Face ID / Passkey prompts can be blocked inside an embedded preview frame. Open this app in a full browser tab, or use your password."
-        : "Biometric / passkey request was cancelled or not linked on this device yet. Use your password to sign in, then link Face ID in Settings.";
+        : login
+          ? "Passkey sign-in was cancelled, or this device has no passkey for this account. You can use your password."
+          : "Passkey setup was cancelled. Nothing was saved.";
       return;
     }
     msg.textContent = (err && err.message) || "Passkey request failed.";
@@ -96,7 +102,9 @@
         .then(function (response) {
           return post("/settings/passkeys/verify", response, { "x-passkey-label": label });
         })
-        .then(function () { window.location.reload(); })
+        .then(function () { var done = add.getAttribute("data-done");
+          if (done) window.location.href = done; else window.location.reload();
+        })
         .catch(fail);
     });
   }

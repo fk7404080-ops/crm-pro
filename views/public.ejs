@@ -1,7 +1,7 @@
 <% const T = { privacy: ["Privacy policy", "What data CRM Pro collects, why, and the services that process it."], contact: ["Contact us", "Send the CRM Pro team a question about your workspace."], thanks: ["Thank you", "Your message to CRM Pro was sent."] }[page]; %>
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script>(function(){try{var t=localStorage.getItem("crmpro-theme")==="dark"?"dark":"light";var r=document.documentElement;r.setAttribute("data-theme",t);r.style.colorScheme=t;r.classList.add("theme-preload");}catch(e){var r=document.documentElement;r.setAttribute("data-theme","light");r.style.colorScheme="light";r.classList.add("theme-preload");}})();</script>
+<script>(function(){var r=document.documentElement,t="light";try{if(localStorage.getItem("crmpro-public-theme")==="dark")t="dark";}catch(e){}r.setAttribute("data-theme",t);r.style.colorScheme=t;r.classList.add("theme-preload");})();</script>
 <title><%= T[0] %> · CRM Pro</title><meta name="description" content="<%= T[1] %>">
 <%- include("partials/meta", { title: T[0], description: T[1] }) %>
 <link rel="icon" type="image/webp" href="/static/logo-mark.webp">
