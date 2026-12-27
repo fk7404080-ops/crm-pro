@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="/static/style.css"></head>
 <body>
 <% if (welcome) { %>
-  <div class="welcome" id="welcome"><div class="welcome-box"><img class="welcome-logo" src="/static/logo-mark.webp" alt="CRM Pro"><h1>Welcome back, <%= welcome %></h1><p>Your <%= user ? user.roleLabel.toLowerCase() : '' %> workspace is ready.</p></div></div>
+  <div class="welcome" id="welcome"><div class="welcome-box"><img class="welcome-logo" src="/static/logo-mark.webp" alt="CRM Pro"><h1>Workspace ready</h1><p>Signed in as <%= welcome %>. Your <%= user ? user.roleLabel.toLowerCase() : '' %> workspace is ready.</p></div></div>
 <% } %>
 <% if (user) { %>
 <button type="button" class="rail-trigger" id="railTrigger" aria-label="Open navigation sidebar" aria-expanded="false" aria-controls="mainRail" title="CRM Pro menu">

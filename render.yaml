@@ -11,6 +11,8 @@ services:
         generateValue: true
       - key: DATABASE_URL
         sync: false
+      - key: SEED_DEMO_USERS
+        value: "0"
       - key: DEMO_PASSWORD
         sync: false
       - key: REDIS_URL

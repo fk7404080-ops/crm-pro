@@ -117,7 +117,7 @@ app.get("/healthz", async (_req, res) => {
   try {
     await redisClient?.ping();
     await stateStore?.pool?.query("SELECT 1");
-    res.json({ ok: true, commit: process.env.RENDER_GIT_COMMIT || "" });
+    res.json({ ok: true });
   } catch {
     res.status(503).json({ ok: false });
   }

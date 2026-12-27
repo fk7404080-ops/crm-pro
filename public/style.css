@@ -345,14 +345,14 @@ a {
 }
 
 .rail a.active {
-  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  background: var(--p2);
   color: #fff;
   font-weight: 500;
   box-shadow: 0 8px 20px rgba(37, 99, 235, 0.32);
 }
 
 .rail a.active:hover {
-  background: linear-gradient(135deg, #0ea5e9, #1d4ed8);
+  background: var(--p2);
   color: #fff;
   transform: translateX(2px);
   box-shadow: 0 10px 24px rgba(37, 99, 235, 0.4);
@@ -602,7 +602,7 @@ button {
   padding: 10px 18px;
   border: 1px solid transparent;
   border-radius: var(--radius-btn);
-  background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+  background: var(--p2);
   color: #fff;
   font: inherit;
   font-size: 14.5px;
@@ -621,7 +621,7 @@ button {
 
 .btn:hover,
 button:hover {
-  background: linear-gradient(135deg, #0ea5e9 0%, #1d4ed8 100%);
+  background: var(--p2);
   color: #fff;
   transform: translateY(-2px);
   box-shadow: 0 12px 26px rgba(37, 99, 235, 0.36);
@@ -658,7 +658,7 @@ button.ghost:hover,
 
 button.danger,
 .btn.danger {
-  background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+  background: #dc2626;
   color: #fff;
   border-color: transparent;
   box-shadow: 0 6px 16px rgba(220, 38, 38, 0.24);
@@ -666,7 +666,7 @@ button.danger,
 
 button.danger:hover,
 .btn.danger:hover {
-  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  background: #b91c1c;
   color: #fff;
   transform: translateY(-2px);
   box-shadow: 0 12px 24px rgba(220, 38, 38, 0.35);
@@ -774,7 +774,7 @@ button:disabled {
 }
 
 .kpi-hero {
-  background: linear-gradient(135deg, #38bdf8 0%, #2563eb 60%, #1d4ed8 100%);
+  background: var(--p2);
   color: #fff;
   border: 0;
   border-radius: var(--radius-card);
@@ -1229,7 +1229,7 @@ html[data-theme="dark"] .role-badge.platform_owner {
   max-width: 48px;
   min-height: 8px;
   border-radius: 10px 10px 4px 4px;
-  background: linear-gradient(180deg, #38bdf8 0%, #2563eb 100%);
+  background: var(--p2);
   box-shadow: 0 6px 14px rgba(37, 99, 235, 0.22);
   transition: transform 0.2s var(--ease), filter 0.2s var(--ease);
 }
@@ -1370,7 +1370,7 @@ html[data-theme="dark"] .role-badge.platform_owner {
 
 .funnel-bar div {
   height: 100%;
-  background: linear-gradient(90deg, #38bdf8, #2563eb);
+  background: var(--p2);
   border-radius: 99px;
   transition: width 0.6s var(--ease);
 }
@@ -1568,7 +1568,7 @@ html[data-theme="dark"] .role-badge.platform_owner {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  background: var(--p2);
   color: #fff;
   display: flex;
   align-items: center;
@@ -1836,7 +1836,7 @@ dialog h3 {
 
 .opt-bar div {
   height: 100%;
-  background: linear-gradient(90deg, #38bdf8, #2563eb);
+  background: var(--p2);
 }
 
 .tabs-mini {
@@ -1850,7 +1850,7 @@ dialog h3 {
   position: fixed;
   inset: 0;
   z-index: 300;
-  background: linear-gradient(135deg, #0369a1, #2563eb 60%, #38bdf8);
+  background: var(--p2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1883,8 +1883,7 @@ dialog h3 {
   background: #fff;
   border-radius: 24px;
   padding: 8px;
-  box-shadow: 0 0 50px rgba(255, 255, 255, 0.55);
-  animation: breathe 2s ease-in-out infinite;
+  
 }
 
 .bank-card {
@@ -1892,7 +1891,7 @@ dialog h3 {
   border-radius: 18px;
   padding: 20px;
   color: #fff;
-  background: linear-gradient(135deg, #38bdf8, #1d4ed8);
+  background: var(--p2);
   box-shadow: 0 16px 30px rgba(37, 99, 235, 0.3);
   position: relative;
   overflow: hidden;
@@ -2097,7 +2096,7 @@ dialog h3 {
 .assistant-msg-user {
   align-self: flex-end;
   max-width: 78%;
-  background: linear-gradient(135deg, var(--p), var(--p2));
+  background: var(--p2);
   border-color: transparent;
   color: #ffffff;
 }
@@ -2260,11 +2259,11 @@ dialog h3 {
   width: 40px;
   height: 40px;
   border-radius: 13px;
-  background: linear-gradient(135deg, var(--p), var(--p2));
+  background: var(--p2);
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  box-shadow: 0 6px 16px var(--p-glow);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
 .ai-avatar-mark svg {
@@ -2406,7 +2405,7 @@ dialog h3 {
 }
 
 .ai-bubble-user {
-  background: linear-gradient(135deg, var(--p), var(--p2));
+  background: var(--p2);
   color: #ffffff;
   border-bottom-right-radius: 6px;
 }
@@ -2577,7 +2576,7 @@ dialog h3 {
   height: 40px;
   border-radius: 12px;
   border: none;
-  background: linear-gradient(135deg, var(--p), var(--p2));
+  background: var(--p2);
   color: #ffffff;
   display: grid;
   place-items: center;
@@ -2773,7 +2772,7 @@ dialog h3 {
   top: 4px;
   bottom: 4px;
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(37, 99, 235, 0.2));
+  background: var(--p-soft);
   border: 1px solid rgba(56, 189, 248, 0.42);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 10px rgba(37, 99, 235, 0.14);
   pointer-events: none;
@@ -2851,7 +2850,6 @@ dialog h3 {
   border-radius: inherit;
   background: linear-gradient(90deg, #f59e0b, #fbbf24, #38bdf8);
   background-size: 180% 100%;
-  animation: liquidShimmer 2.6s ease-in-out infinite;
   transition: width .42s cubic-bezier(.34, 1.56, .64, 1);
 }
 @keyframes liquidShimmer {
@@ -3049,7 +3047,6 @@ dialog h3 {
   border-radius: inherit;
   background: linear-gradient(90deg, #2563eb, #38bdf8, #22c55e);
   background-size: 200% 100%;
-  animation: liquidShimmer 1.6s linear infinite;
   transition: width .16s linear;
 }
 .dl-fill.is-indeterminate {
