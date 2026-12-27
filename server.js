@@ -23,6 +23,7 @@ import feedbackRouter from "./lib/routes/feedback.js";
 import siteRouter, { siteUrl, testimonials } from "./lib/routes/site.js";
 import supportRouter from "./lib/routes/support.js";
 import workspaceRouter from "./lib/routes/workspace.js";
+import { seedSampleData } from "./lib/sampleData.js";
 import { LoginThrottle, TokenBucket } from "./lib/security.js";
 import { TenantRegistry } from "./lib/tenancy.js";
 import { renderError } from "./lib/viewHelpers.js";
@@ -73,6 +74,17 @@ if (stateStore) {
     changed = true;
   }
   if (changed) await stateStore.save();
+}
+if (process.env.SEED_SAMPLE_DATA === "1") {
+  const release = stateStore ? await stateStore.lock() : null;
+  try {
+    if (stateStore) await stateStore.refresh();
+    const added = seedSampleData(registry, (process.env.DEMO_PASSWORD || "").trim());
+    if (added && stateStore) await stateStore.save();
+    console.log(added ? "Sample data added." : "Sample data already present.");
+  } finally {
+    await release?.();
+  }
 }
 const stopJobs = await startJobs(settings, stateStore);
 

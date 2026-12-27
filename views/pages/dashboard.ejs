@@ -46,18 +46,18 @@
 <div class="kpi-strip">
   <div class="kpi-hero">
     <div class="label"><%= user.isOwner ? 'Total Pipeline Value' : 'My Assigned Pipeline' %></div>
-    <div class="big">$<span data-count="<%= stats.pipeline %>"><%= formatMoney(stats.pipeline) %></span></div>
+    <div class="big"><%= cur %><span data-count="<%= stats.pipeline %>"><%= formatMoney(stats.pipeline) %></span></div>
     <div class="sub"><%= stats.total %> active leads &middot; <%= stats.wonCount %> deals won</div>
   </div>
   <div class="kpi-card">
     <div class="label">Closed Won Revenue</div>
-    <div class="big">$<%= formatMoney(stats.won) %></div>
+    <div class="big"><%= cur %><%= formatMoney(stats.won) %></div>
     <div class="sub"><span class="chip"><%= stats.winRate %>% win rate</span></div>
   </div>
   <div class="kpi-card">
     <div class="label">Invoices Collected</div>
-    <div class="big">$<%= formatMoney(stats.invoices.paid) %></div>
-    <div class="sub">$<%= formatMoney(stats.invoices.pending) %> pending &middot; $<%= formatMoney(stats.invoices.overdue) %> overdue</div>
+    <div class="big"><%= cur %><%= formatMoney(stats.invoices.paid) %></div>
+    <div class="sub"><%= cur %><%= formatMoney(stats.invoices.pending) %> pending &middot; <%= cur %><%= formatMoney(stats.invoices.overdue) %> overdue</div>
   </div>
   <div class="kpi-card">
     <div class="label"><%= user.isOwner ? 'Team & Health' : 'Pipeline Health' %></div>
@@ -194,7 +194,7 @@
             <td><span class="muted"><%= l.source %></span></td>
             <td><span class="assign-chip <%= l.assignedTo ? '' : 'unassigned' %>"><%= assigneeName(l.assignedTo) %></span></td>
             <td><span class="pill <%= l.stage === 'Won' ? 'paid' : (l.stage === 'Proposal' ? 'open' : 'user') %>"><%= l.stage %></span></td>
-            <td><b>$<%= formatMoney(l.value) %></b></td>
+            <td><b><%= cur %><%= formatMoney(l.value) %></b></td>
           </tr>
           <% } %>
         <% } else { %>
@@ -243,8 +243,8 @@
           </td>
           <td><b><%= row.leadsCount %></b></td>
           <td><%= row.customersCount %></td>
-          <td><b>$<%= formatMoney(row.wonValue) %></b></td>
-          <td>$<%= formatMoney(row.invoicesCollected) %></td>
+          <td><b><%= cur %><%= formatMoney(row.wonValue) %></b></td>
+          <td><%= cur %><%= formatMoney(row.invoicesCollected) %></td>
         </tr>
         <% } %>
       </tbody>

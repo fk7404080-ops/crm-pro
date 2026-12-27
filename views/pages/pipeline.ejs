@@ -1,13 +1,13 @@
 <div class="topbar">
   <div class="page-title">
     <h2>Pipeline</h2>
-    <div class="muted"><%= count %> leads · $<%= formatMoney(grand) %> in play<%= user.isOwner ? '' : ' (assigned to you)' %></div>
+    <div class="muted"><%= count %> leads · <%= cur %><%= formatMoney(grand) %> in play<%= user.isOwner ? '' : ' (assigned to you)' %></div>
   </div>
   <button type="button" data-open-dialog="dlg-lead">+ Add lead</button>
 </div>
 <div class="stats">
   <% for (const s of stages) { %>
-  <div class="card stat"><div class="label"><%= s %></div><div class="value"><%= totals[s][0] %></div><div class="muted">$<%= formatMoney(totals[s][1]) %></div></div>
+  <div class="card stat"><div class="label"><%= s %></div><div class="value"><%= totals[s][0] %></div><div class="muted"><%= cur %><%= formatMoney(totals[s][1]) %></div></div>
   <% } %>
 </div>
 <dialog id="dlg-lead">
@@ -57,7 +57,7 @@
             <span class="assign-chip">👤 <%= assigneeName(l.assignedTo) %></span>
           <% } %>
         </div>
-        <div class="lead-foot"><b>$<%= formatMoney(l.value) %></b>
+        <div class="lead-foot"><b><%= cur %><%= formatMoney(l.value) %></b>
           <form method="post" action="/pipeline/<%= l.id %>/move">
             <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
             <select name="stage" data-autosubmit><% for (const st of stages) { %><option <%= st === l.stage ? 'selected' : '' %>><%= st %></option><% } %></select>

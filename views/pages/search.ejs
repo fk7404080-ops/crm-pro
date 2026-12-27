@@ -20,7 +20,7 @@
     <div class="card">
       <h3>Leads (<%= results.leads.length %>)</h3>
       <% if (results.leads.length) { %>
-        <% for (const l of results.leads) { %><div class="fu"><b><%= l.name %></b> · <%= l.company %> · <span class="pill open"><%= l.stage %></span> · $<%= formatMoney(l.value) %></div><% } %>
+        <% for (const l of results.leads) { %><div class="fu"><b><%= l.name %></b> · <%= l.company %> · <span class="pill open"><%= l.stage %></span> · <%= cur %><%= formatMoney(l.value) %></div><% } %>
       <% } else { %><div class="muted">No matching leads.</div><% } %>
     </div>
 
@@ -34,7 +34,7 @@
     <div class="card">
       <h3>Invoices (<%= results.invoices.length %>)</h3>
       <% if (results.invoices.length) { %>
-        <% for (const i of results.invoices) { %><div class="fu"><b><%= i.number %></b> · <%= i.customerName %> · <span class="pill <%= i.status %>"><%= i.status %></span> · $<%= formatMoney(i.total) %></div><% } %>
+        <% for (const i of results.invoices) { %><div class="fu"><b><%= i.number %></b> · <%= i.customerName %> · <span class="pill <%= i.status %>"><%= i.status %></span> · <%= cur %><%= formatMoney(i.total) %></div><% } %>
       <% } else { %><div class="muted">No matching invoices.</div><% } %>
     </div>
 

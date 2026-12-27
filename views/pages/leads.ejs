@@ -43,7 +43,7 @@
             <td><b><%= l.name %></b><div class="muted" style="font-size:12px"><%= l.company %></div>
               <%- include("../partials/record_actions", { type: "leads", id: l.id, isSaved: saved.has(l.id), phone: "", label: l.name }) %></td>
             <td><span class="muted"><%= l.source %></span></td>
-            <td><b>$<%= formatMoney(l.value) %></b></td>
+            <td><b><%= cur %><%= formatMoney(l.value) %></b></td>
             <td><span class="pill <%= l.stage === 'Won' ? 'paid' : (l.stage === 'Proposal' ? 'open' : 'user') %>"><%= l.stage %></span></td>
             <td>
               <% if (user.isOwner) { %>
